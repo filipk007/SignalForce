@@ -213,7 +213,7 @@ async def test_watch_pass_sets_status_completed_on_success(session_factory):
 
 @pytest.mark.asyncio
 async def test_unchanged_hash_records_probe_with_changed_false(session_factory, _patch_client):
-    tenant_id, source_ids = _make_tenant_and_sources(
+    tenant_id, _source_ids = _make_tenant_and_sources(
         session_factory, ["https://acme.com/careers"], last_hash=None
     )
     # First pass to establish baseline.
@@ -304,7 +304,7 @@ async def test_changed_hash_NOT_confirmed_leaves_last_hash_untouched(
 async def test_unconfirmed_change_increments_confirm_rejected_counter(
     session_factory, _patch_client
 ):
-    tenant_id, source_ids = _make_tenant_and_sources(
+    tenant_id, _source_ids = _make_tenant_and_sources(
         session_factory, ["https://acme.com/careers"], last_hash=None
     )
     _patch_client["handler"] = _static_handler(PAGE_A)
@@ -330,7 +330,7 @@ async def test_unconfirmed_change_increments_confirm_rejected_counter(
 async def test_confirmation_only_refetches_sources_that_appeared_changed(
     session_factory, _patch_client
 ):
-    tenant_id, source_ids = _make_tenant_and_sources(
+    tenant_id, _source_ids = _make_tenant_and_sources(
         session_factory,
         ["https://acme.com/careers", "https://acme.com/docs"],
         last_hash=None,
@@ -483,7 +483,7 @@ async def test_deactivated_sources_are_counted_on_the_run(session_factory, _patc
 
 @pytest.mark.asyncio
 async def test_one_failing_source_does_not_abort_the_pass(session_factory, _patch_client):
-    tenant_id, source_ids = _make_tenant_and_sources(
+    tenant_id, _source_ids = _make_tenant_and_sources(
         session_factory,
         ["https://bad.com/careers", "https://acme.com/docs"],
         last_hash=None,
@@ -624,7 +624,7 @@ async def test_rejected_change_does_not_invoke_callback(session_factory, _patch_
     phase-2 body) even though the change is rejected; the correct design
     (retain from phase 3, gated on confirmation) must not invoke it at all.
     """
-    tenant_id, source_ids = _make_tenant_and_sources(
+    tenant_id, _source_ids = _make_tenant_and_sources(
         session_factory, ["https://acme.com/careers"], last_hash=None
     )
     _patch_client["handler"] = _static_handler(PAGE_A)
@@ -658,7 +658,7 @@ async def test_rejected_change_does_not_invoke_callback(session_factory, _patch_
 async def test_baseline_probe_does_not_invoke_callback(session_factory, _patch_client):
     """A first-ever probe (prior_hash is None) is not a change; the callback
     must not fire for it."""
-    tenant_id, source_ids = _make_tenant_and_sources(
+    tenant_id, _source_ids = _make_tenant_and_sources(
         session_factory, ["https://acme.com/careers"], last_hash=None
     )
     calls: list[tuple[int, str]] = []
@@ -676,7 +676,7 @@ async def test_baseline_probe_does_not_invoke_callback(session_factory, _patch_c
 async def test_no_callback_provided_existing_behavior_unchanged(session_factory, _patch_client):
     """on_confirmed_change=None (the default): existing confirmed-change
     accounting is completely unaffected."""
-    tenant_id, source_ids = _make_tenant_and_sources(
+    tenant_id, _source_ids = _make_tenant_and_sources(
         session_factory, ["https://acme.com/careers"], last_hash=None
     )
     _patch_client["handler"] = _static_handler(PAGE_A)
@@ -808,7 +808,7 @@ async def test_accounts_probed_counts_distinct_accounts_not_sources(session_fact
     (len of a set of source ids, a bug) was indistinguishable from
     sources_probed. This is the test that would have caught it.
     """
-    tenant_id, source_ids_by_domain = _make_multi_account_sources(
+    tenant_id, _source_ids_by_domain = _make_multi_account_sources(
         session_factory,
         {
             "a.com": ["https://a.com/careers", "https://a.com/docs", "https://a.com/blog"],

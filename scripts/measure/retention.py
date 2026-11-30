@@ -149,7 +149,8 @@ def ensure_rollup(tenant_id: int, source_type: str, run_date: date, session: Ses
         # select-then-insert race backstop) -- not a failure.
         session.rollback()
         return False
-    except Exception:
+    # Always recover the transaction, and keep SQL parameters out of logs.
+    except Exception:  # noqa: BLE001 -- rollback boundary
         logger.error(
             "failed to persist source_health rollup",
             extra={"tenant_id": tenant_id, "source_type": source_type, "run_date": str(run_date)},

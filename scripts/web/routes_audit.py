@@ -8,6 +8,7 @@ import tempfile
 import threading
 import zipfile
 from pathlib import Path
+from typing import Annotated
 
 from fastapi import APIRouter, Depends, File, Request, UploadFile
 from fastapi.responses import HTMLResponse, Response
@@ -94,20 +95,20 @@ def _run_guarded(uploads: dict[str, bytes], config_bytes: bytes | None) -> str:
 
 
 @router.get("/audit", response_class=HTMLResponse)
-def audit_form(request: Request, invite: InviteIdentity = Depends(require_invite)) -> HTMLResponse:
+def audit_form(request: Request, invite: Annotated[InviteIdentity, Depends(require_invite)]) -> HTMLResponse:
     return _form(request)
 
 
 @router.post("/audit/run", response_model=None)
 async def run_audit_page(
     request: Request,
-    accounts: UploadFile | None = File(None),
-    signals: UploadFile | None = File(None),
-    outcomes: UploadFile | None = File(None),
-    engagements: UploadFile | None = File(None),
-    holdout_lag: UploadFile | None = File(None),
-    config: UploadFile | None = File(None),
-    invite: InviteIdentity = Depends(require_invite),
+    invite: Annotated[InviteIdentity, Depends(require_invite)],
+    accounts: Annotated[UploadFile | None, File()] = None,
+    signals: Annotated[UploadFile | None, File()] = None,
+    outcomes: Annotated[UploadFile | None, File()] = None,
+    engagements: Annotated[UploadFile | None, File()] = None,
+    holdout_lag: Annotated[UploadFile | None, File()] = None,
+    config: Annotated[UploadFile | None, File()] = None,
 ) -> Response:
     try:
         uploads = await _collect(
@@ -134,7 +135,7 @@ async def run_audit_page(
 
 
 @router.get("/audit/sample.zip")
-def sample_zip(invite: InviteIdentity = Depends(require_invite)) -> Response:
+def sample_zip(invite: Annotated[InviteIdentity, Depends(require_invite)]) -> Response:
     with tempfile.TemporaryDirectory(prefix="signal-audit-sample-") as tmp:
         root = Path(tmp)
         write_sample(generate(seed=7, n_accounts=400), root, seed=7)
@@ -165,16 +166,16 @@ def _export_for_tenant(tenant_id: int) -> tuple[dict[str, bytes], int, bytes]:
 
 
 @router.get("/audit/from-watchlist", response_class=HTMLResponse)
-def bridge_form(request: Request, invite: InviteIdentity = Depends(require_invite)) -> HTMLResponse:
+def bridge_form(request: Request, invite: Annotated[InviteIdentity, Depends(require_invite)]) -> HTMLResponse:
     return templates.TemplateResponse(request, "audit_watchlist.html", {"error": ""})
 
 
 @router.post("/audit/from-watchlist", response_model=None)
 async def run_bridge(
     request: Request,
-    outcomes: UploadFile | None = File(None),
-    engagements: UploadFile | None = File(None),
-    invite: InviteIdentity = Depends(require_invite),
+    invite: Annotated[InviteIdentity, Depends(require_invite)],
+    outcomes: Annotated[UploadFile | None, File()] = None,
+    engagements: Annotated[UploadFile | None, File()] = None,
 ) -> Response:
     def failure(message: str, status: int) -> HTMLResponse:
         return templates.TemplateResponse(

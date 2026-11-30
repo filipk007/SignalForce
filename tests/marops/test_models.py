@@ -1,6 +1,7 @@
 """Tests for MarOps Pydantic models."""
 
 import pytest
+from pydantic import ValidationError
 
 from scripts.marops.models import (
     AgentRole,
@@ -40,13 +41,13 @@ def _make_touch() -> Touch:
 
 def test_touch_is_immutable():
     touch = _make_touch()
-    with pytest.raises(Exception):
+    with pytest.raises(ValidationError):
         touch.step = 2  # type: ignore
 
 
 def test_segment_is_immutable():
     seg = _make_segment()
-    with pytest.raises(Exception):
+    with pytest.raises(ValidationError):
         seg.name = "mutated"  # type: ignore
 
 

@@ -13,7 +13,7 @@ import logging
 import sys
 from collections import defaultdict
 from datetime import UTC, datetime, timedelta
-from typing import Any
+from typing import Any, ClassVar
 
 from scripts.api_client import BaseAPIClient
 from scripts.scanners.base import ScannerConfig, ScanResult, Signal, SignalStrength
@@ -93,7 +93,7 @@ class HuggingFaceRLMonitor:
     """
 
     # Class-level defaults — kept for test compatibility (tests use RL_TRAINING_TAGS directly)
-    RL_TRAINING_TAGS: list[str] = [
+    RL_TRAINING_TAGS: ClassVar[list[str]] = [
         "ppo",
         "dpo",
         "grpo",
@@ -143,7 +143,7 @@ class HuggingFaceRLMonitor:
                 models = self._client.list_models(filter_tag=tag)
             except Exception as exc:
                 msg = f"list_models failed for tag '{tag}': {exc}"
-                logger.warning(msg)
+                logger.warning(msg, exc_info=True)
                 errors.append(msg)
                 continue
 
@@ -203,7 +203,9 @@ class HuggingFaceRLMonitor:
             return False
 
         try:
-            last_modified = datetime.fromisoformat(last_modified_raw.replace("Z", "+00:00"))
+            # Preserve the legacy handling of Z outside a full ISO time.
+            normalized = last_modified_raw.replace("Z", "+00:00")
+            last_modified = datetime.fromisoformat(normalized)
         except (ValueError, TypeError) as exc:
             logger.warning("Could not parse lastModified '%s': %s", last_modified_raw, exc)
             return False

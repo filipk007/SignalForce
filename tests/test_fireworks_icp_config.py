@@ -17,6 +17,7 @@ from pathlib import Path
 
 import pytest
 import yaml
+from pydantic import ValidationError
 
 from scripts.marops.fireworks_icp_schema import FireworksICPBrief
 
@@ -277,7 +278,7 @@ def test_fireworks_icp_brief_intent_level_values() -> None:
 
 
 def test_fireworks_icp_brief_invalid_intent_level() -> None:
-    with pytest.raises(Exception):
+    with pytest.raises(ValidationError):
         FireworksICPBrief(
             account_name="Test",
             fit_score=50,

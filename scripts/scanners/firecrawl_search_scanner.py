@@ -90,10 +90,11 @@ def _result_to_signal(
         return None
 
     domain = _extract_domain(url)
-    if not domain or domain in ("github.com", "linkedin.com", "twitter.com", "x.com"):
-        # Skip social/profile pages — we want company sites
-        if not any(domain.endswith(tld) for tld in (".io", ".ai", ".com", ".dev", ".co")):
-            return None
+    # Skip social/profile pages — we want company sites
+    if (not domain or domain in ("github.com", "linkedin.com", "twitter.com", "x.com")) and not any(
+        domain.endswith(tld) for tld in (".io", ".ai", ".com", ".dev", ".co")
+    ):
+        return None
 
     title = result.get("title", "")
     description = result.get("description", "")
@@ -187,7 +188,7 @@ def scan(config: ScannerConfig) -> ScanResult:
             )
         except Exception as exc:
             msg = f"Firecrawl search failed for '{query[:60]}': {exc}"
-            logger.warning(msg)
+            logger.warning(msg, exc_info=True)
             errors.append(msg)
             continue
 

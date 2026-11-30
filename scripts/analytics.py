@@ -3,14 +3,14 @@
 from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
-from typing import Any, Optional
+from typing import Any
 
 from sqlalchemy import func
 from sqlalchemy.engine import Engine
 
 from scripts.db import OutcomeEvent, OutreachEvent, TrackedSignal, get_session
 
-DateRange = Optional[tuple[datetime, datetime]]
+DateRange = tuple[datetime, datetime] | None
 
 POSITIVE_OUTCOMES = {
     "positive_reply",

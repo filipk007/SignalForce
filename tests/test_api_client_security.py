@@ -14,6 +14,7 @@ All HTTP is mocked — no real network requests are made.
 from __future__ import annotations
 
 import logging
+from typing import ClassVar
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -74,9 +75,11 @@ class TestSerpAPIKeyLeaksInLogs:
         client = JobPostingClient(api_key="sk-secret-serpapi-key-12345")
         ok_resp = make_json_response(200, {"organic_results": []})
 
-        with caplog.at_level(logging.DEBUG, logger="scripts.api_client"):
-            with patch("requests.Session.request", return_value=ok_resp):
-                client.search_jobs("RL engineer", num_results=5)
+        with (
+            caplog.at_level(logging.DEBUG, logger="scripts.api_client"),
+            patch("requests.Session.request", return_value=ok_resp),
+        ):
+            client.search_jobs("RL engineer", num_results=5)
 
         for record in caplog.records:
             assert "sk-secret-serpapi-key-12345" not in record.getMessage(), (
@@ -93,10 +96,11 @@ class TestSerpAPIKeyLeaksInLogs:
         resp_429 = make_json_response(429, {}, headers={"Retry-After": "1"})
         resp_200 = make_json_response(200, {"organic_results": []})
 
-        with caplog.at_level(logging.WARNING, logger="scripts.api_client"):
-            with patch("requests.Session.request", side_effect=[resp_429, resp_200]):
-                with patch("time.sleep"):
-                    client.search_jobs("ML ops", num_results=5)
+        with (
+            caplog.at_level(logging.WARNING, logger="scripts.api_client"),
+            patch("requests.Session.request", side_effect=[resp_429, resp_200]),patch("time.sleep")
+        ):
+            client.search_jobs("ML ops", num_results=5)
 
         for record in caplog.records:
             assert "sk-secret-serpapi-key-12345" not in record.getMessage(), (
@@ -109,10 +113,12 @@ class TestSerpAPIKeyLeaksInLogs:
         resp_500 = make_json_response(500, {})
         resp_200 = make_json_response(200, {"organic_results": []})
 
-        with caplog.at_level(logging.WARNING, logger="scripts.api_client"):
-            with patch("requests.Session.request", side_effect=[resp_500, resp_500, resp_200]):
-                with patch("time.sleep"):
-                    client.search_jobs("data engineer", num_results=5)
+        with (
+            caplog.at_level(logging.WARNING, logger="scripts.api_client"),
+            patch("requests.Session.request", side_effect=[resp_500, resp_500, resp_200]),
+            patch("time.sleep"),
+        ):
+            client.search_jobs("data engineer", num_results=5)
 
         for record in caplog.records:
             assert "sk-secret-serpapi-key-12345" not in record.getMessage(), (
@@ -128,9 +134,11 @@ class TestSerpAPIKeyLeaksInLogs:
         client = JobPostingClient(api_key="sk-secret-serpapi-key-12345")
         resp_400 = make_json_response(400, {"error": "bad request"})
 
-        with caplog.at_level(logging.WARNING, logger="scripts.scanners.job_scanner"):
-            with patch("requests.Session.request", return_value=resp_400):
-                result = client.search_jobs("engineer", num_results=5)
+        with (
+            caplog.at_level(logging.WARNING, logger="scripts.scanners.job_scanner"),
+            patch("requests.Session.request", return_value=resp_400),
+        ):
+            result = client.search_jobs("engineer", num_results=5)
 
         assert result == [], "Expected empty list on failed search"
         for record in caplog.records:
@@ -148,13 +156,15 @@ class TestSerpAPIKeyLeaksInLogs:
         client = BaseAPIClient(base_url="https://serpapi.com")
         resp_400 = make_json_response(400, {"error": "bad request"})
 
-        with patch("requests.Session.request", return_value=resp_400):
-            with pytest.raises(APIError) as exc_info:
-                client._request(
-                    "GET",
-                    "/search",
-                    params={"q": "engineer", "api_key": "sk-secret-serpapi-key-12345"},
-                )
+        with (
+            patch("requests.Session.request", return_value=resp_400),
+            pytest.raises(APIError) as exc_info,
+        ):
+            client._request(
+                "GET",
+                "/search",
+                params={"q": "engineer", "api_key": "sk-secret-serpapi-key-12345"},
+            )
 
         assert "sk-secret-serpapi-key-12345" not in exc_info.value.url, (
             f"API key exposed in exc.url: {exc_info.value.url!r}"
@@ -190,9 +200,11 @@ class TestUnboundedSleepRetryAfter:
         def record_sleep(seconds: float) -> None:
             sleep_calls.append(seconds)
 
-        with patch("requests.Session.request", side_effect=[resp_429, resp_200]):
-            with patch("time.sleep", side_effect=record_sleep):
-                client.get("/resource")
+        with (
+            patch("requests.Session.request", side_effect=[resp_429, resp_200]),
+            patch("time.sleep", side_effect=record_sleep),
+        ):
+            client.get("/resource")
 
         assert sleep_calls, "Expected at least one sleep call"
         for sleep_val in sleep_calls:
@@ -217,9 +229,11 @@ class TestUnboundedSleepRetryAfter:
         def record_sleep(seconds: float) -> None:
             sleep_calls.append(seconds)
 
-        with patch("requests.Session.request", side_effect=[resp_403, resp_200]):
-            with patch("time.sleep", side_effect=record_sleep):
-                client.get("/resource")
+        with (
+            patch("requests.Session.request", side_effect=[resp_403, resp_200]),
+            patch("time.sleep", side_effect=record_sleep),
+        ):
+            client.get("/resource")
 
         assert sleep_calls, "Expected at least one sleep call"
         for sleep_val in sleep_calls:
@@ -239,9 +253,11 @@ class TestUnboundedSleepRetryAfter:
         def record_sleep(seconds: float) -> None:
             sleep_calls.append(seconds)
 
-        with patch("requests.Session.request", side_effect=[resp_429, resp_200]):
-            with patch("time.sleep", side_effect=record_sleep):
-                client.get("/resource")
+        with (
+            patch("requests.Session.request", side_effect=[resp_429, resp_200]),
+            patch("time.sleep", side_effect=record_sleep),
+        ):
+            client.get("/resource")
 
         for sleep_val in sleep_calls:
             assert sleep_val >= 0, f"time.sleep({sleep_val}) must not be negative"
@@ -265,9 +281,11 @@ class TestNonJsonErrorBodyHandling:
         client = BaseAPIClient(base_url="https://api.example.com")
         resp_400 = make_response(400, json_body=None, text="<html>Bad Request</html>")
 
-        with patch("requests.Session.request", return_value=resp_400):
-            with pytest.raises(APIError) as exc_info:
-                client.get("/resource")
+        with (
+            patch("requests.Session.request", return_value=resp_400),
+            pytest.raises(APIError) as exc_info,
+        ):
+            client.get("/resource")
 
         assert exc_info.value.status_code == 400
         # Should NOT be a JSONDecodeError
@@ -278,9 +296,11 @@ class TestNonJsonErrorBodyHandling:
         client = BaseAPIClient(base_url="https://api.example.com")
         resp_401 = make_response(401, json_body=None, text="Unauthorized")
 
-        with patch("requests.Session.request", return_value=resp_401):
-            with pytest.raises(APIError) as exc_info:
-                client.get("/resource")
+        with (
+            patch("requests.Session.request", return_value=resp_401),
+            pytest.raises(APIError) as exc_info,
+        ):
+            client.get("/resource")
 
         assert exc_info.value.status_code == 401
 
@@ -289,9 +309,11 @@ class TestNonJsonErrorBodyHandling:
         client = BaseAPIClient(base_url="https://api.example.com")
         resp_404 = make_response(404, json_body=None, text="")
 
-        with patch("requests.Session.request", return_value=resp_404):
-            with pytest.raises(APIError) as exc_info:
-                client.get("/resource")
+        with (
+            patch("requests.Session.request", return_value=resp_404),
+            pytest.raises(APIError) as exc_info,
+        ):
+            client.get("/resource")
 
         assert exc_info.value.status_code == 404
 
@@ -389,7 +411,7 @@ class TestSSRFBaseUrlValidation:
     desired behavior.
     """
 
-    _SAFE_URLS = [
+    _SAFE_URLS: ClassVar[list[str]] = [
         "https://api.crunchbase.com/api/v4",
         "https://api.pitchbook.com/v1",
     ]
@@ -449,9 +471,11 @@ class TestAuthHeadersNotLogged:
         )
         ok_resp = make_json_response(200, {"result": "ok"})
 
-        with caplog.at_level(logging.DEBUG, logger="scripts.api_client"):
-            with patch("requests.Session.request", return_value=ok_resp):
-                client.get("/resource")
+        with (
+            caplog.at_level(logging.DEBUG, logger="scripts.api_client"),
+            patch("requests.Session.request", return_value=ok_resp),
+        ):
+            client.get("/resource")
 
         for record in caplog.records:
             assert "top-secret-token-xyz" not in record.getMessage(), (
@@ -467,10 +491,11 @@ class TestAuthHeadersNotLogged:
         resp_429 = make_json_response(429, {}, headers={"Retry-After": "1"})
         ok_resp = make_json_response(200, {"data": []})
 
-        with caplog.at_level(logging.WARNING, logger="scripts.api_client"):
-            with patch("requests.Session.request", side_effect=[resp_429, ok_resp]):
-                with patch("time.sleep"):
-                    client.get("/paper/search", params={"query": "RL"})
+        with (
+            caplog.at_level(logging.WARNING, logger="scripts.api_client"),
+            patch("requests.Session.request", side_effect=[resp_429, ok_resp]),patch("time.sleep")
+        ):
+            client.get("/paper/search", params={"query": "RL"})
 
         for record in caplog.records:
             assert "scholar-key-abc999" not in record.getMessage(), (

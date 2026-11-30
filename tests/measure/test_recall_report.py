@@ -158,7 +158,7 @@ def test_matched_deep_and_watch_changes_compute_a_real_recall(session, tenant):
 
 
 def test_a_deep_change_with_no_matching_watch_detection_is_a_miss(session, tenant):
-    account, src = _make_account_with_source(session, tenant, "acme.com")
+    _account, src = _make_account_with_source(session, tenant, "acme.com")
     _holdout_scan(session, tenant, src, fetched_at=NOW - timedelta(hours=10), changed=True)
 
     report = compute_recall_for_tenant(tenant.id, session, now=NOW)
@@ -169,7 +169,7 @@ def test_a_deep_change_with_no_matching_watch_detection_is_a_miss(session, tenan
 
 
 def test_unchanged_rows_are_never_treated_as_detected_changes(session, tenant):
-    account, src = _make_account_with_source(session, tenant, "acme.com")
+    _account, src = _make_account_with_source(session, tenant, "acme.com")
     _holdout_scan(session, tenant, src, fetched_at=NOW - timedelta(hours=10), changed=False)
     run = _make_scan_run(session, tenant)
     _probe(session, tenant, src, run, fetched_at=NOW - timedelta(hours=4), changed=False)
@@ -181,7 +181,7 @@ def test_unchanged_rows_are_never_treated_as_detected_changes(session, tenant):
 
 
 def test_changes_outside_the_window_are_excluded(session, tenant):
-    account, src = _make_account_with_source(session, tenant, "acme.com")
+    _account, src = _make_account_with_source(session, tenant, "acme.com")
     _holdout_scan(session, tenant, src, fetched_at=NOW - timedelta(days=30), changed=True)
     run = _make_scan_run(session, tenant)
     _probe(session, tenant, src, run, fetched_at=NOW - timedelta(days=30), changed=True)
@@ -192,7 +192,7 @@ def test_changes_outside_the_window_are_excluded(session, tenant):
 
 
 def test_changes_inside_a_custom_window_are_included(session, tenant):
-    account, src = _make_account_with_source(session, tenant, "acme.com")
+    _account, src = _make_account_with_source(session, tenant, "acme.com")
     _holdout_scan(session, tenant, src, fetched_at=NOW - timedelta(days=10), changed=True)
     run = _make_scan_run(session, tenant)
     _probe(session, tenant, src, run, fetched_at=NOW - timedelta(days=10), changed=True)

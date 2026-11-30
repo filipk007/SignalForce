@@ -208,7 +208,7 @@ def scan(config: ScannerConfig) -> ScanResult:
         try:
             response = client.search_repos(query)
         except Exception as exc:
-            logger.warning("Search query failed: %s — %s", query, exc)
+            logger.warning("Search query failed: %s — %s", query, exc, exc_info=True)
             continue
 
         items: list[dict] = response.get("items", [])

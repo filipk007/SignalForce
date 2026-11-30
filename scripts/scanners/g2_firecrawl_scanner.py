@@ -194,14 +194,14 @@ class G2FirecrawlScanner:
                     vendor_signals = self._scan_with_extraction(review_url, vendor["display"])
                 except Exception as exc:
                     msg = f"G2 Firecrawl extraction failed for {vendor['display']}: {exc}"
-                    logger.warning(msg)
+                    logger.warning(msg, exc_info=True)
                     errors.append(msg)
                     # Fall back to markdown scraping
                     try:
                         vendor_signals = self._scan_with_markdown(review_url, vendor["display"])
                     except Exception as exc2:
                         msg = f"G2 Firecrawl markdown fallback also failed for {vendor['display']}: {exc2}"
-                        logger.warning(msg)
+                        logger.warning(msg, exc_info=True)
                         errors.append(msg)
                         continue
             else:
@@ -209,7 +209,7 @@ class G2FirecrawlScanner:
                     vendor_signals = self._scan_with_markdown(review_url, vendor["display"])
                 except Exception as exc:
                     msg = f"G2 Firecrawl scrape failed for {vendor['display']}: {exc}"
-                    logger.warning(msg)
+                    logger.warning(msg, exc_info=True)
                     errors.append(msg)
                     continue
 

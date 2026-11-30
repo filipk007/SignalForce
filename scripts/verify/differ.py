@@ -231,9 +231,12 @@ def _coerce_fact_sequence(field: str, side: str, value: object) -> list[Fact]:
         # A bare Fact where a list was expected is not itself a list — treat
         # as a type mismatch rather than silently wrapping it.
         pass
-    elif isinstance(value, Sequence) and not isinstance(value, (str, bytes)):
-        if all(isinstance(item, Fact) for item in value):
-            return list(value)
+    elif (
+        isinstance(value, Sequence)
+        and not isinstance(value, (str, bytes))
+        and all(isinstance(item, Fact) for item in value)
+    ):
+        return list(value)
     raise TypeError(
         f"field {field!r} ({side}): expected a sequence of Fact or None, got "
         f"{type(value).__name__}. Snapshots may only contain Sequence[Fact], "

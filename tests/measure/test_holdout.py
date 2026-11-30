@@ -364,7 +364,7 @@ def _make_many_single_source_accounts(session_factory, n: int) -> tuple[int, lis
 
 @pytest.mark.asyncio
 async def test_same_seed_targets_the_same_accounts_across_calls(session_factory, _patch_client):
-    tenant_id, source_ids = _make_many_single_source_accounts(session_factory, 10)
+    tenant_id, _source_ids = _make_many_single_source_accounts(session_factory, 10)
 
     _patch_client["handler"] = _static_handler(PAGE_A)
     await run_deep_scan(tenant_id, holdout_size=3, seed=42)

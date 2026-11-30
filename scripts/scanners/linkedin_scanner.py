@@ -154,7 +154,9 @@ class LinkedInActivityScanner:
         if not ts_str:
             return None
         try:
-            dt = datetime.fromisoformat(ts_str.replace("Z", "+00:00"))
+            # Preserve the legacy handling of Z outside a full ISO time.
+            normalized = ts_str.replace("Z", "+00:00")
+            dt = datetime.fromisoformat(normalized)
             if dt.tzinfo is None:
                 dt = dt.replace(tzinfo=UTC)
             return dt

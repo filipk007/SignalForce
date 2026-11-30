@@ -2,6 +2,7 @@ from datetime import UTC
 
 import pytest
 from sqlalchemy import create_engine
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import sessionmaker
 
 from scripts.storage.models import (
@@ -47,7 +48,7 @@ def test_tenant_slug_is_unique(session):
     session.add(Tenant(slug="dup", name="A"))
     session.commit()
     session.add(Tenant(slug="dup", name="B"))
-    with pytest.raises(Exception):
+    with pytest.raises(IntegrityError):
         session.commit()
 
 
@@ -67,7 +68,7 @@ def test_account_unique_per_tenant_but_allowed_across_tenants(session):
 
     # Same domain twice under the same tenant is not.
     session.add(Account(tenant=t1, domain="acme.com", name="Acme Dup"))
-    with pytest.raises(Exception):
+    with pytest.raises(IntegrityError):
         session.commit()
 
 
@@ -89,7 +90,7 @@ def test_account_source_unique_per_account_and_type(session):
     session.add(
         AccountSource(tenant=t, account=a, source_type="careers", url="https://acme.com/careers-2")
     )
-    with pytest.raises(Exception):
+    with pytest.raises(IntegrityError):
         session.commit()
 
 
@@ -217,7 +218,7 @@ def test_persona_name_is_unique_per_tenant(session):
     session.commit()
 
     session.add(Persona(tenant=t, name="Growth Marketer", title_patterns=[], seniority_min=2))
-    with pytest.raises(Exception):
+    with pytest.raises(IntegrityError):
         session.commit()
 
 
@@ -283,7 +284,7 @@ def test_contact_email_is_unique_per_tenant(session):
     session.commit()
 
     session.add(Contact(tenant=t, account=a, email="jane@acme.com"))
-    with pytest.raises(Exception):
+    with pytest.raises(IntegrityError):
         session.commit()
 
 
@@ -347,7 +348,7 @@ def test_outreach_agentmail_thread_id_is_globally_unique(session):
             sent_at=datetime.now(UTC),
         )
     )
-    with pytest.raises(Exception):
+    with pytest.raises(IntegrityError):
         session.commit()
 
 

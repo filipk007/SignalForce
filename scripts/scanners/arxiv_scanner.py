@@ -13,7 +13,7 @@ import logging
 import re
 from collections import defaultdict
 from datetime import UTC, datetime, timedelta
-from typing import Any
+from typing import Any, ClassVar
 
 from scripts.api_client import BaseAPIClient
 from scripts.config import get_config
@@ -147,7 +147,7 @@ class ArxivMonitor:
                 response = self._client.search_papers(query)
             except Exception as exc:
                 msg = f"Search query failed: '{query}' — {exc}"
-                logger.warning(msg)
+                logger.warning(msg, exc_info=True)
                 errors.append(msg)
                 continue
 
@@ -294,7 +294,7 @@ class ArxivRLMonitor(ArxivMonitor):
     patch `monitor.RL_SEARCH_QUERIES` / `monitor._is_recent`.
     """
 
-    RL_SEARCH_QUERIES: list[str] = []
+    RL_SEARCH_QUERIES: ClassVar[list[str]] = []
 
     def __init__(self, config: Any | None = None) -> None:
         app_cfg = config or get_config()

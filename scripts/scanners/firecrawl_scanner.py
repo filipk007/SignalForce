@@ -159,7 +159,7 @@ def _scrape_company(
         all_markdown.append(home_md)
         pages_scraped.append(url)
     except Exception as exc:
-        logger.warning("Failed to scrape homepage for %s: %s", domain, exc)
+        logger.warning("Failed to scrape homepage for %s: %s", domain, exc, exc_info=True)
         return None
 
     # 2. Scrape key sub-pages
@@ -177,7 +177,7 @@ def _scrape_company(
                     if page == "/careers":
                         hiring_language = _extract_hiring_language(page_md)
             except Exception as exc:
-                logger.debug("Could not scrape %s: %s", page_url, exc)
+                logger.debug("Could not scrape %s: %s", page_url, exc, exc_info=True)
                 continue
 
     combined_markdown = "\n\n---\n\n".join(all_markdown)
@@ -327,7 +327,7 @@ def scan(config: ScannerConfig) -> ScanResult:
                 signals.append(signal)
         except Exception as exc:
             msg = f"Failed to enrich {domain}: {exc}"
-            logger.warning(msg)
+            logger.warning(msg, exc_info=True)
             errors.append(msg)
 
     return ScanResult(

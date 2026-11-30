@@ -541,7 +541,9 @@ def _parse_gh_datetime(raw: str | None) -> datetime | None:
     if not raw:
         return None
     try:
-        return datetime.fromisoformat(raw.replace("Z", "+00:00"))
+        # Preserve the legacy handling of Z outside a full ISO time.
+        normalized = raw.replace("Z", "+00:00")
+        return datetime.fromisoformat(normalized)
     except ValueError:
         logger.warning("Could not parse GitHub timestamp: %r", raw)
         return None

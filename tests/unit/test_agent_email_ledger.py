@@ -10,6 +10,7 @@ from datetime import UTC, datetime
 
 import pytest
 from sqlalchemy import create_engine
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import sessionmaker
 
 from scripts.scanners.agent_email_ledger import SqlAlchemyRepoLedger
@@ -104,7 +105,7 @@ class TestRecord:
     def test_record_enforces_unique_tenant_full_name(self, session, tenant_id):
         ledger = SqlAlchemyRepoLedger(session, tenant_id)
         ledger.record([_record("acme/repo")])
-        with pytest.raises(Exception):
+        with pytest.raises(IntegrityError):
             ledger.record([_record("acme/repo")])
 
 
@@ -120,7 +121,7 @@ def test_record_rolls_back_so_session_stays_usable(session, tenant_id):
     ledger.record([rec])
 
     # Same (tenant_id, full_name) again -> unique constraint violation.
-    with pytest.raises(Exception):
+    with pytest.raises(IntegrityError):
         ledger.record([rec])
 
     # The Session must still be usable rather than poisoned.

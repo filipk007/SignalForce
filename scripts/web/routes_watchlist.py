@@ -12,6 +12,7 @@ import asyncio
 import logging
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from typing import Annotated
 
 from fastapi import APIRouter, BackgroundTasks, Depends, Form, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
@@ -163,7 +164,7 @@ def _refused(domains: list[str]) -> list[str]:
 
 
 @router.get("/watchlist", response_class=HTMLResponse)
-def watchlist(request: Request, invite: InviteIdentity = Depends(require_invite)) -> HTMLResponse:
+def watchlist(request: Request, invite: Annotated[InviteIdentity, Depends(require_invite)]) -> HTMLResponse:
     return _page(request, invite)
 
 
@@ -171,8 +172,8 @@ def watchlist(request: Request, invite: InviteIdentity = Depends(require_invite)
 def add_domains(
     request: Request,
     background: BackgroundTasks,
+    invite: Annotated[InviteIdentity, Depends(require_invite)],
     domains: str = Form(""),
-    invite: InviteIdentity = Depends(require_invite),
 ) -> HTMLResponse | RedirectResponse:
     if invite.tenant_id is None:
         return _page(request, invite, "Your invite has no workspace yet.", 403)

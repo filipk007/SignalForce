@@ -147,7 +147,7 @@ class G2AuthenticatedScanner:
                     time.sleep(1.0)
                 except Exception as exc:
                     msg = f"G2 fetch failed ({vendor['display']} ★{stars}): {exc}"
-                    logger.warning(msg)
+                    logger.warning(msg, exc_info=True)
                     errors.append(msg)
 
         return ScanResult(
@@ -192,7 +192,7 @@ class G2AuthenticatedScanner:
                 print("  401 Unauthorized — cookie is missing or invalid.")
             else:
                 print(f"  Unexpected status. Response text: {resp.text[:200]}")
-        except Exception as exc:
+        except requests.RequestException as exc:
             print(f"  Error: {exc}")
 
     # ------------------------------------------------------------------

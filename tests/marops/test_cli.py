@@ -95,9 +95,9 @@ def test_run_api_key_not_set(tmp_path):
         patch.object(cli, "EXAMPLES", tmp_path),
         patch.dict("os.environ", {}, clear=True),
         patch("scripts.marops.briefer.os.environ.get", return_value=None),
+        pytest.raises(SystemExit) as exc_info,
     ):
-        with pytest.raises(SystemExit) as exc_info:
-            cli.run("meridian")
+        cli.run("meridian")
     assert exc_info.value.code == 1
 
 
