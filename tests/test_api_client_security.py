@@ -276,6 +276,19 @@ class TestUnboundedSleepRetryAfter:
 class TestNonJsonErrorBodyHandling:
     """Non-JSON error responses on 400/401/404 must not raise JSONDecodeError."""
 
+    def test_400_falls_back_to_text_when_json_decoder_recurses(self) -> None:
+        client = BaseAPIClient(base_url="https://api.example.com")
+        response = make_response(400, json_body=None, text="Request body too deeply nested")
+        response.json.side_effect = RecursionError("decoder recursion limit")
+
+        with (
+            patch("requests.Session.request", return_value=response),
+            pytest.raises(APIError, match="Request body too deeply nested") as exc_info,
+        ):
+            client.get("/resource")
+
+        assert exc_info.value.status_code == 400
+
     def test_400_with_html_body_raises_api_error_not_json_error(self):
         """A 400 with Content-Type: text/html must raise APIError, not JSONDecodeError."""
         client = BaseAPIClient(base_url="https://api.example.com")

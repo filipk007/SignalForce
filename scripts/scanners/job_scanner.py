@@ -177,9 +177,9 @@ class JobPostingScanner:
         for query in queries:
             try:
                 results = self._client.search_jobs(query)
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001 -- keep other job searches running without chaining provider errors
                 msg = f"Search query failed: '{query}' — {exc}"
-                logger.warning(msg, exc_info=True)
+                logger.warning(msg)
                 errors.append(msg)
                 continue
 

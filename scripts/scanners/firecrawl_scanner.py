@@ -158,8 +158,8 @@ def _scrape_company(
             home_md = resp.get("markdown", "")
         all_markdown.append(home_md)
         pages_scraped.append(url)
-    except Exception as exc:
-        logger.warning("Failed to scrape homepage for %s: %s", domain, exc, exc_info=True)
+    except Exception as exc:  # noqa: BLE001 -- skip this host even on malformed upstream data
+        logger.warning("Failed to scrape homepage for %s: %s", domain, exc)
         return None
 
     # 2. Scrape key sub-pages
@@ -176,8 +176,8 @@ def _scrape_company(
                     pages_scraped.append(page_url)
                     if page == "/careers":
                         hiring_language = _extract_hiring_language(page_md)
-            except Exception as exc:
-                logger.debug("Could not scrape %s: %s", page_url, exc, exc_info=True)
+            except Exception as exc:  # noqa: BLE001 -- continue with the other pages after a scrape failure
+                logger.debug("Could not scrape %s: %s", page_url, exc)
                 continue
 
     combined_markdown = "\n\n---\n\n".join(all_markdown)
@@ -325,9 +325,9 @@ def scan(config: ScannerConfig) -> ScanResult:
             signal = _scrape_company(client, domain, scoring_keywords)
             if signal:
                 signals.append(signal)
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 -- keep other companies running without chaining upstream errors
             msg = f"Failed to enrich {domain}: {exc}"
-            logger.warning(msg, exc_info=True)
+            logger.warning(msg)
             errors.append(msg)
 
     return ScanResult(

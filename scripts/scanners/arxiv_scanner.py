@@ -15,7 +15,9 @@ from collections import defaultdict
 from datetime import UTC, datetime, timedelta
 from typing import Any, ClassVar
 
-from scripts.api_client import BaseAPIClient
+from requests import RequestException
+
+from scripts.api_client import APIError, BaseAPIClient
 from scripts.config import get_config
 from scripts.scanners.base import ScannerConfig, ScanResult, Signal, SignalStrength
 
@@ -145,9 +147,9 @@ class ArxivMonitor:
         for query in queries:
             try:
                 response = self._client.search_papers(query)
-            except Exception as exc:
+            except (APIError, RequestException, RecursionError, ValueError) as exc:
                 msg = f"Search query failed: '{query}' — {exc}"
-                logger.warning(msg, exc_info=True)
+                logger.warning(msg)
                 errors.append(msg)
                 continue
 

@@ -145,9 +145,9 @@ class G2AuthenticatedScanner:
                         seen.add(key)
                         signals.append(self._to_signal(review, vendor["display"]))
                     time.sleep(1.0)
-                except Exception as exc:
+                except Exception as exc:  # noqa: BLE001 -- isolate this vendor and rating without chaining session errors
                     msg = f"G2 fetch failed ({vendor['display']} ★{stars}): {exc}"
-                    logger.warning(msg, exc_info=True)
+                    logger.warning(msg)
                     errors.append(msg)
 
         return ScanResult(
@@ -192,7 +192,7 @@ class G2AuthenticatedScanner:
                 print("  401 Unauthorized — cookie is missing or invalid.")
             else:
                 print(f"  Unexpected status. Response text: {resp.text[:200]}")
-        except requests.RequestException as exc:
+        except Exception as exc:  # noqa: BLE001 -- CLI diagnostic prints a single error line
             print(f"  Error: {exc}")
 
     # ------------------------------------------------------------------

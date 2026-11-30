@@ -186,9 +186,9 @@ def scan(config: ScannerConfig) -> ScanResult:
                 limit=config.custom_params.get("search_limit", 10),
                 scrape_options={"formats": ["markdown"]},
             )
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 -- continue the remaining queries without chaining upstream errors
             msg = f"Firecrawl search failed for '{query[:60]}': {exc}"
-            logger.warning(msg, exc_info=True)
+            logger.warning(msg)
             errors.append(msg)
             continue
 

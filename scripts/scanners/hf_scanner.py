@@ -141,9 +141,9 @@ class HuggingFaceRLMonitor:
         for tag in self.RL_TRAINING_TAGS:
             try:
                 models = self._client.list_models(filter_tag=tag)
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001 -- keep other tags running when the API fails
                 msg = f"list_models failed for tag '{tag}': {exc}"
-                logger.warning(msg, exc_info=True)
+                logger.warning(msg)
                 errors.append(msg)
                 continue
 

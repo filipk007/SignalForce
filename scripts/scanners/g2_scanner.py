@@ -122,9 +122,9 @@ class MAPFrustrationScanner:
         for query in _ALL_QUERIES:
             try:
                 results = self._client.search_jobs(query, num_results=10)
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001 -- continue other queries without chaining provider errors
                 msg = f"MAP frustration search failed for '{query[:60]}': {exc}"
-                logger.warning(msg, exc_info=True)
+                logger.warning(msg)
                 errors.append(msg)
                 continue
 

@@ -161,9 +161,9 @@ class FundingTracker:
         for query in queries:
             try:
                 rounds = self._client.search_funding_rounds(query, min_date=min_date)
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001 -- isolate failures from configurable funding backends
                 error_msg = f"Funding search query failed: {query!r} — {exc}"
-                logger.warning(error_msg, exc_info=True)
+                logger.warning(error_msg)
                 errors.append(error_msg)
                 continue
 

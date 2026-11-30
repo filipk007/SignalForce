@@ -13,7 +13,9 @@ import logging
 from collections import defaultdict
 from datetime import UTC, datetime, timedelta
 
-from scripts.api_client import BaseAPIClient
+from requests import RequestException
+
+from scripts.api_client import APIError, BaseAPIClient
 from scripts.config import get_config
 from scripts.scanners.base import ScannerConfig, ScanResult, Signal, SignalStrength
 
@@ -207,8 +209,8 @@ def scan(config: ScannerConfig) -> ScanResult:
     for query in queries:
         try:
             response = client.search_repos(query)
-        except Exception as exc:
-            logger.warning("Search query failed: %s — %s", query, exc, exc_info=True)
+        except (APIError, RequestException, RecursionError, ValueError) as exc:
+            logger.warning("Search query failed: %s — %s", query, exc)
             continue
 
         items: list[dict] = response.get("items", [])
