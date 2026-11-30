@@ -30,10 +30,10 @@ import json
 import logging
 import os
 import sys
-from datetime import datetime, timezone
-from typing import Callable
+from collections.abc import Callable
+from datetime import UTC, datetime
 
-import httpx
+import httpx as _httpx
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -48,6 +48,9 @@ from scripts.storage.session import get_session
 from scripts.verify.wiring import run_verify_stage
 from scripts.watch.fetcher import ProbeResult, SourceRef, fetch_all
 
+# Retain the module attribute used to replace the HTTP client in tests.
+httpx = _httpx
+
 logger = logging.getLogger(__name__)
 
 _DEACTIVATE_AFTER_FAILURES = 5
@@ -55,7 +58,7 @@ _WRITE_BATCH_SIZE = 500
 
 
 def _utcnow() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 def _percentile(values: list[int], pct: float) -> int:
@@ -174,7 +177,7 @@ async def run_watch_pass(
             on_confirmed_change=on_confirmed_change,
         )
         return run_id
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         with get_session() as session:
             failed = session.get(ScanRun, run_id)
             if failed is not None:

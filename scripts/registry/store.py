@@ -15,7 +15,7 @@ change on the next watch pass.
 from __future__ import annotations
 
 import logging
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from pydantic import BaseModel, ConfigDict
 from sqlalchemy import select
@@ -36,7 +36,7 @@ class StoreResult(BaseModel):
 
 
 def _utcnow() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 def ensure_tenant(slug: str, name: str, session: Session) -> int:

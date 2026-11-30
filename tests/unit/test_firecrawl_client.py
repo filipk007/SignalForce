@@ -9,7 +9,6 @@ import pytest
 from scripts.api_client import APIError
 from scripts.firecrawl_client import FirecrawlClient
 
-
 # ---------------------------------------------------------------------------
 # Fixtures
 # ---------------------------------------------------------------------------

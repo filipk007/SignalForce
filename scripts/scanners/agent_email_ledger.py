@@ -8,7 +8,7 @@ so scanner unit tests never touch a Session (ADR-0006, Task 2.2 brief:
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -18,7 +18,7 @@ from scripts.storage.models import RepoObservation
 
 
 def _utcnow() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 class SqlAlchemyRepoLedger:

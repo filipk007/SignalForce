@@ -21,9 +21,9 @@ from __future__ import annotations
 import logging
 from datetime import date, datetime
 
+from pydantic import BaseModel, ConfigDict
 from sqlalchemy import select
 from sqlalchemy.orm import Session
-from pydantic import BaseModel, ConfigDict
 
 from scripts.measure import retention as retention_module
 from scripts.measure.health import detect_anomaly
@@ -126,7 +126,7 @@ def _run_health_stage(tenant_id: int, session: Session, now: datetime) -> bool:
                 )
         return True
     except Exception:
-        logger.error("health stage failed", extra={"tenant_id": tenant_id}, exc_info=True)
+        logger.exception("health stage failed", extra={"tenant_id": tenant_id})
         return False
 
 
@@ -148,7 +148,7 @@ def _run_recall_stage(tenant_id: int, session: Session, now: datetime) -> bool:
         )
         return True
     except Exception:
-        logger.error("recall stage failed", extra={"tenant_id": tenant_id}, exc_info=True)
+        logger.exception("recall stage failed", extra={"tenant_id": tenant_id})
         return False
 
 
@@ -168,7 +168,7 @@ def _run_retention_stage(tenant_id: int, session: Session, now: datetime) -> boo
         )
         return True
     except Exception:
-        logger.error("retention stage failed", extra={"tenant_id": tenant_id}, exc_info=True)
+        logger.exception("retention stage failed", extra={"tenant_id": tenant_id})
         return False
 
 

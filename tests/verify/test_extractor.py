@@ -17,11 +17,11 @@ import pytest
 from pydantic import ConfigDict
 
 from scripts.verify.extractor import (
-    _derive_identity,
     CareersFacts,
     ExtractorError,
     Fact,
     JobFact,
+    _derive_identity,
     _RawCareersExtraction,
     _RawJob,
     extract_careers,

@@ -2,22 +2,23 @@
 
 from __future__ import annotations
 
+import logging
 from unittest.mock import MagicMock, patch
 
+from pytest import LogCaptureFixture
 
 from scripts.config_loader import ScannerConfig
 from scripts.models import SignalStrength
 from scripts.scanners.firecrawl_scanner import (
-    _normalize_domain,
     _extract_domain,
-    _score_content,
-    _extract_tech_stack,
     _extract_hiring_language,
     _extract_product_description,
+    _extract_tech_stack,
+    _normalize_domain,
+    _score_content,
     _scrape_company,
     scan,
 )
-
 
 # ---------------------------------------------------------------------------
 # Helper fixtures
@@ -174,12 +175,24 @@ class TestScrapeCompany:
         assert "rlhf" in signal.raw_data["markdown"].lower()
 
     @patch("scripts.scanners.firecrawl_scanner.FirecrawlClient")
-    def test_homepage_failure_returns_none(self, MockClient):
+    def test_homepage_failure_returns_none(
+        self, MockClient: MagicMock, caplog: LogCaptureFixture
+    ) -> None:
         mock_client = MockClient.return_value
-        mock_client.scrape.side_effect = Exception("Connection refused")
+        failure = RuntimeError("Connection refused")
+        failure.__cause__ = ValueError("private query parameter")
+        mock_client.scrape.side_effect = failure
 
         signal = _scrape_company(mock_client, "example.com", [])
         assert signal is None
+        assert caplog.record_tuples == [
+            (
+                "scripts.scanners.firecrawl_scanner",
+                logging.WARNING,
+                "Failed to scrape homepage for example.com: Connection refused",
+            )
+        ]
+        assert "private query parameter" not in caplog.text
 
 
 # ---------------------------------------------------------------------------

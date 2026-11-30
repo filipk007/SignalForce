@@ -190,7 +190,9 @@ async def test_a_pre_read_compressed_response_is_still_returned_decoded():
     page = b"already in memory " * 50
 
     def handler(request):
-        return httpx.Response(200, headers={"content-encoding": "gzip"}, content=gzip.compress(page))
+        return httpx.Response(
+            200, headers={"content-encoding": "gzip"}, content=gzip.compress(page)
+        )
 
     async with _client(handler) as client:
         resp = await get_capped(client, "https://site.example/", max_bytes=CAP)
@@ -224,9 +226,7 @@ _CORRUPT_BODIES = {
 @pytest.mark.parametrize("encoding,body", list(_CORRUPT_BODIES.values()), ids=list(_CORRUPT_BODIES))
 async def test_a_corrupt_compressed_body_is_a_decoding_error_not_a_zlib_error(encoding, body):
     def handler(request):
-        return httpx.Response(
-            200, headers={"content-encoding": encoding}, stream=_Chunks([body])
-        )
+        return httpx.Response(200, headers={"content-encoding": encoding}, stream=_Chunks([body]))
 
     async with _client(handler) as client:
         with pytest.raises(httpx.DecodingError) as excinfo:

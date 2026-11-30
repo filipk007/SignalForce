@@ -197,7 +197,7 @@ class BaseAPIClient:
                 try:
                     body = response.json()
                     body_str = str(body)
-                except Exception:
+                except Exception:  # noqa: BLE001 -- body decoding must never mask the status
                     body_str = response.text[:200] if response.text else "(empty body)"
                 raise APIError(
                     status_code=status,

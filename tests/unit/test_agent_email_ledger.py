@@ -6,10 +6,11 @@ mocked unit tests per the Task 2.2 brief ("tested separately").
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
 from sqlalchemy import create_engine
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import sessionmaker
 
 from scripts.scanners.agent_email_ledger import SqlAlchemyRepoLedger
@@ -37,7 +38,7 @@ def _record(full_name: str, archived: bool = False) -> RepoObservationRecord:
         full_name=full_name,
         owner_login=full_name.split("/")[0],
         html_url=f"https://github.com/{full_name}",
-        created_at_gh=datetime(2026, 1, 1, tzinfo=timezone.utc),
+        created_at_gh=datetime(2026, 1, 1, tzinfo=UTC),
         stars_at_first_seen=3,
         archived=archived,
     )
@@ -104,7 +105,7 @@ class TestRecord:
     def test_record_enforces_unique_tenant_full_name(self, session, tenant_id):
         ledger = SqlAlchemyRepoLedger(session, tenant_id)
         ledger.record([_record("acme/repo")])
-        with pytest.raises(Exception):
+        with pytest.raises(IntegrityError):
             ledger.record([_record("acme/repo")])
 
 
@@ -120,7 +121,7 @@ def test_record_rolls_back_so_session_stays_usable(session, tenant_id):
     ledger.record([rec])
 
     # Same (tenant_id, full_name) again -> unique constraint violation.
-    with pytest.raises(Exception):
+    with pytest.raises(IntegrityError):
         ledger.record([rec])
 
     # The Session must still be usable rather than poisoned.

@@ -1,5 +1,8 @@
+from datetime import UTC
+
 import pytest
 from sqlalchemy import create_engine
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import sessionmaker
 
 from scripts.storage.models import (
@@ -45,7 +48,7 @@ def test_tenant_slug_is_unique(session):
     session.add(Tenant(slug="dup", name="A"))
     session.commit()
     session.add(Tenant(slug="dup", name="B"))
-    with pytest.raises(Exception):
+    with pytest.raises(IntegrityError):
         session.commit()
 
 
@@ -65,7 +68,7 @@ def test_account_unique_per_tenant_but_allowed_across_tenants(session):
 
     # Same domain twice under the same tenant is not.
     session.add(Account(tenant=t1, domain="acme.com", name="Acme Dup"))
-    with pytest.raises(Exception):
+    with pytest.raises(IntegrityError):
         session.commit()
 
 
@@ -87,7 +90,7 @@ def test_account_source_unique_per_account_and_type(session):
     session.add(
         AccountSource(tenant=t, account=a, source_type="careers", url="https://acme.com/careers-2")
     )
-    with pytest.raises(Exception):
+    with pytest.raises(IntegrityError):
         session.commit()
 
 
@@ -112,13 +115,13 @@ def test_probe_round_trips_fields(session):
     session.add_all([t, a, src, run])
     session.commit()
 
-    from datetime import datetime, timezone
+    from datetime import datetime
 
     probe = Probe(
         tenant=t,
         account_source=src,
         scan_run=run,
-        fetched_at=datetime.now(timezone.utc),
+        fetched_at=datetime.now(UTC),
         content_hash="abc123",
         changed=True,
         status_code=200,
@@ -215,7 +218,7 @@ def test_persona_name_is_unique_per_tenant(session):
     session.commit()
 
     session.add(Persona(tenant=t, name="Growth Marketer", title_patterns=[], seniority_min=2))
-    with pytest.raises(Exception):
+    with pytest.raises(IntegrityError):
         session.commit()
 
 
@@ -281,12 +284,12 @@ def test_contact_email_is_unique_per_tenant(session):
     session.commit()
 
     session.add(Contact(tenant=t, account=a, email="jane@acme.com"))
-    with pytest.raises(Exception):
+    with pytest.raises(IntegrityError):
         session.commit()
 
 
 def test_outreach_round_trips_triggering_signal_ids(session):
-    from datetime import datetime, timezone
+    from datetime import datetime
 
     t = Tenant(slug="t1", name="T1")
     a = Account(tenant=t, domain="acme.com", name="Acme")
@@ -301,7 +304,7 @@ def test_outreach_round_trips_triggering_signal_ids(session):
         contact=contact,
         agentmail_inbox_id="ib_123",
         agentmail_thread_id="th_456",
-        sent_at=datetime.now(timezone.utc),
+        sent_at=datetime.now(UTC),
         triggering_signal_ids=[1, 2, 3],
     )
     session.add(outreach)
@@ -314,7 +317,7 @@ def test_outreach_round_trips_triggering_signal_ids(session):
 
 
 def test_outreach_agentmail_thread_id_is_globally_unique(session):
-    from datetime import datetime, timezone
+    from datetime import datetime
 
     t = Tenant(slug="t1", name="T1")
     a = Account(tenant=t, domain="acme.com", name="Acme")
@@ -331,7 +334,7 @@ def test_outreach_agentmail_thread_id_is_globally_unique(session):
             contact=contact1,
             agentmail_inbox_id="ib_123",
             agentmail_thread_id="th_dup",
-            sent_at=datetime.now(timezone.utc),
+            sent_at=datetime.now(UTC),
         )
     )
     session.commit()
@@ -342,15 +345,15 @@ def test_outreach_agentmail_thread_id_is_globally_unique(session):
             contact=contact2,
             agentmail_inbox_id="ib_123",
             agentmail_thread_id="th_dup",
-            sent_at=datetime.now(timezone.utc),
+            sent_at=datetime.now(UTC),
         )
     )
-    with pytest.raises(Exception):
+    with pytest.raises(IntegrityError):
         session.commit()
 
 
 def test_outreach_with_an_audience_links_back_to_the_predicate(session):
-    from datetime import datetime, timezone
+    from datetime import datetime
 
     t = Tenant(slug="t1", name="T1")
     a = Account(tenant=t, domain="acme.com", name="Acme")
@@ -367,7 +370,7 @@ def test_outreach_with_an_audience_links_back_to_the_predicate(session):
         audience=audience,
         agentmail_inbox_id="ib_123",
         agentmail_thread_id="th_789",
-        sent_at=datetime.now(timezone.utc),
+        sent_at=datetime.now(UTC),
     )
     session.add(outreach)
     session.commit()

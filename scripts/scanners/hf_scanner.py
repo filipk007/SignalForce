@@ -12,8 +12,8 @@ import json
 import logging
 import sys
 from collections import defaultdict
-from datetime import datetime, timedelta, timezone
-from typing import Any
+from datetime import UTC, datetime, timedelta
+from typing import Any, ClassVar
 
 from scripts.api_client import BaseAPIClient
 from scripts.scanners.base import ScannerConfig, ScanResult, Signal, SignalStrength
@@ -93,7 +93,7 @@ class HuggingFaceRLMonitor:
     """
 
     # Class-level defaults — kept for test compatibility (tests use RL_TRAINING_TAGS directly)
-    RL_TRAINING_TAGS: list[str] = [
+    RL_TRAINING_TAGS: ClassVar[list[str]] = [
         "ppo",
         "dpo",
         "grpo",
@@ -131,7 +131,7 @@ class HuggingFaceRLMonitor:
         Returns:
             ScanResult with Signal objects for each qualifying organization.
         """
-        started_at = datetime.now(timezone.utc)
+        started_at = datetime.now(UTC)
 
         org_models: dict[str, set[str]] = defaultdict(set)
         org_model_details: dict[str, list[dict]] = defaultdict(list)
@@ -141,7 +141,7 @@ class HuggingFaceRLMonitor:
         for tag in self.RL_TRAINING_TAGS:
             try:
                 models = self._client.list_models(filter_tag=tag)
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001 -- keep other tags running when the API fails
                 msg = f"list_models failed for tag '{tag}': {exc}"
                 logger.warning(msg)
                 errors.append(msg)
@@ -168,7 +168,7 @@ class HuggingFaceRLMonitor:
             signal = self._create_signal(org, model_list, score)
             signals.append(signal)
 
-        completed_at = datetime.now(timezone.utc)
+        completed_at = datetime.now(UTC)
 
         return ScanResult(
             scan_type="huggingface_model",
@@ -203,12 +203,14 @@ class HuggingFaceRLMonitor:
             return False
 
         try:
-            last_modified = datetime.fromisoformat(last_modified_raw.replace("Z", "+00:00"))
+            # Preserve the legacy handling of Z outside a full ISO time.
+            normalized = last_modified_raw.replace("Z", "+00:00")
+            last_modified = datetime.fromisoformat(normalized)
         except (ValueError, TypeError) as exc:
             logger.warning("Could not parse lastModified '%s': %s", last_modified_raw, exc)
             return False
 
-        cutoff = datetime.now(timezone.utc) - timedelta(days=lookback_days)
+        cutoff = datetime.now(UTC) - timedelta(days=lookback_days)
         return last_modified > cutoff
 
     def _score_org(self, model_count: int) -> SignalStrength:

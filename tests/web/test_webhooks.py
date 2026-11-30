@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import contextlib
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
 from fastapi.testclient import TestClient
@@ -20,19 +20,19 @@ from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 from svix.webhooks import Webhook
 
+import scripts.web.routes_webhooks as webhooks_module
 from scripts.storage.models import Account, Base, Contact, Outreach, Tenant
 from scripts.web.app import create_app
-import scripts.web.routes_webhooks as webhooks_module
 
 SECRET = "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw"
-NOW = datetime(2026, 8, 7, tzinfo=timezone.utc)
+NOW = datetime(2026, 8, 7, tzinfo=UTC)
 
 
 def _sign(body: bytes, *, secret: str = SECRET, msg_id: str = "msg_test_1") -> dict[str, str]:
     """Real Svix signature generation -- not a mock. Uses the library's own
     sign() so these tests exercise genuine cryptographic round-trip
     verification, not an assumption about what verify() checks."""
-    timestamp = datetime.now(timezone.utc)
+    timestamp = datetime.now(UTC)
     signature = Webhook(secret).sign(msg_id=msg_id, timestamp=timestamp, data=body.decode())
     return {
         "svix-id": msg_id,

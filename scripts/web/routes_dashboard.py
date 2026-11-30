@@ -18,8 +18,9 @@ endpoints must never raise" posture extended to a human-facing page.
 from __future__ import annotations
 
 import os
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import HTMLResponse
@@ -52,7 +53,7 @@ _HEALTH_TRAILING_DAYS = 14
 
 
 def _utcnow() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 def _tenant_id(session: Session, invite: InviteIdentity) -> int | None:
@@ -130,7 +131,9 @@ def _load_account_rows(tenant_id: int, session: Session) -> list[dict[str, objec
 
 
 @router.get("/dashboard", response_class=HTMLResponse)
-def dashboard(request: Request, invite: InviteIdentity = Depends(require_invite)) -> HTMLResponse:
+def dashboard(
+    request: Request, invite: Annotated[InviteIdentity, Depends(require_invite)]
+) -> HTMLResponse:
     # Rendered INSIDE the session block, not after: get_session()'s commit
     # expires every loaded ORM attribute by default (expire_on_commit=True),
     # and Jinja2's TemplateResponse renders synchronously in __init__ -- if
@@ -226,7 +229,7 @@ def _compute_zero_out_table(
 
 @router.get("/dashboard/account/{account_id}", response_class=HTMLResponse)
 def account_detail(
-    request: Request, account_id: int, invite: InviteIdentity = Depends(require_invite)
+    request: Request, account_id: int, invite: Annotated[InviteIdentity, Depends(require_invite)]
 ) -> HTMLResponse:
     with get_session() as session:
         tenant_id = _tenant_id(session, invite)
@@ -283,7 +286,9 @@ def _load_health_rows(tenant_id: int, session: Session) -> list[dict[str, object
 
 
 @router.get("/dashboard/health", response_class=HTMLResponse)
-def health(request: Request, invite: InviteIdentity = Depends(require_invite)) -> HTMLResponse:
+def health(
+    request: Request, invite: Annotated[InviteIdentity, Depends(require_invite)]
+) -> HTMLResponse:
     with get_session() as session:
         tenant_id = _tenant_id(session, invite)
         if tenant_id is None:
@@ -334,7 +339,9 @@ def _load_runs(tenant_id: int, session: Session) -> list[dict[str, object]]:
 
 
 @router.get("/dashboard/runs", response_class=HTMLResponse)
-def runs(request: Request, invite: InviteIdentity = Depends(require_invite)) -> HTMLResponse:
+def runs(
+    request: Request, invite: Annotated[InviteIdentity, Depends(require_invite)]
+) -> HTMLResponse:
     with get_session() as session:
         tenant_id = _tenant_id(session, invite)
         rows = _load_runs(tenant_id, session) if tenant_id is not None else []

@@ -27,8 +27,8 @@ from typing import ClassVar
 import pytest
 from pydantic import ConfigDict
 
-from scripts.verify.extractor import Fact
 from scripts.verify.differ import ChangeKind, DiffOutcome, diff_facts
+from scripts.verify.extractor import Fact
 
 
 class Item(Fact):

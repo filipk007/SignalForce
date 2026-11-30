@@ -31,7 +31,7 @@ def calculate_decay_factor(
 
 
 def apply_recency_weight(
-    signal_strength: int | float,
+    signal_strength: float,
     signal_time: datetime,
     now: datetime,
     half_life_days: float,

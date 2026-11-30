@@ -17,7 +17,7 @@ never a same-run one.
 from __future__ import annotations
 
 import logging
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from pydantic import BaseModel, ConfigDict
 from sqlalchemy import select
@@ -86,7 +86,7 @@ def load_signal_inputs(
         if detected_at.tzinfo is None:
             # SQLite (tests only -- Postgres always returns tz-aware) drops
             # tzinfo on retrieval even though the column is DateTime(timezone=True).
-            detected_at = detected_at.replace(tzinfo=timezone.utc)
+            detected_at = detected_at.replace(tzinfo=UTC)
         inputs.append(
             SignalInput(
                 signal_type=signal_type,

@@ -5,7 +5,7 @@ ADR-0016 is the spec.
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import pytest
 from sqlalchemy import create_engine, select
@@ -14,7 +14,7 @@ from sqlalchemy.orm import sessionmaker
 from scripts.scoring.wiring import load_latest_account_score, run_scoring_stage
 from scripts.storage.models import Account, Base, Score, SignalEvent, Tenant
 
-NOW = datetime(2026, 8, 7, tzinfo=timezone.utc)
+NOW = datetime(2026, 8, 7, tzinfo=UTC)
 
 
 @pytest.fixture

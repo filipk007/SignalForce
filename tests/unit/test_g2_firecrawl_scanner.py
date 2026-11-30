@@ -4,17 +4,15 @@ from __future__ import annotations
 
 from unittest.mock import MagicMock, patch
 
-
 from scripts.config_loader import ScannerConfig
 from scripts.models import SignalStrength
 from scripts.scanners.g2_firecrawl_scanner import (
-    G2FirecrawlScanner,
     _AT_COMPANY_RE,
-    _STRONG_KEYWORDS,
     _MODERATE_KEYWORDS,
+    _STRONG_KEYWORDS,
+    G2FirecrawlScanner,
     scan,
 )
-
 
 # ---------------------------------------------------------------------------
 # Helpers

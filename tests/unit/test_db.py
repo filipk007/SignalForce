@@ -5,9 +5,7 @@ from __future__ import annotations
 import pytest
 from sqlalchemy import inspect, text
 
-from scripts.db import Campaign
-from scripts.db import create_db_engine, init_db, get_session
-
+from scripts.db import Campaign, create_db_engine, get_session, init_db
 
 # ---------------------------------------------------------------------------
 # Fixtures
@@ -103,10 +101,9 @@ def test_get_session_commits_on_success(memory_engine):
 
 def test_get_session_rolls_back_on_error(memory_engine):
     """On exception, changes are rolled back and the exception propagates."""
-    with pytest.raises(RuntimeError, match="boom"):
-        with get_session(memory_engine) as session:
-            session.add(Campaign(client_name="Ghost", icp_description=""))
-            raise RuntimeError("boom")
+    with pytest.raises(RuntimeError, match="boom"), get_session(memory_engine) as session:
+        session.add(Campaign(client_name="Ghost", icp_description=""))
+        raise RuntimeError("boom")
 
     with get_session(memory_engine) as session:
         campaigns = session.query(Campaign).all()

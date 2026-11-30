@@ -6,12 +6,12 @@ All HTTP calls are mocked — no real network requests.
 
 from __future__ import annotations
 
+from unittest.mock import MagicMock, call, patch
+
 import pytest
 import requests
-from unittest.mock import patch, MagicMock, call
 
-from scripts.api_client import APIError, RateLimitError, BaseAPIClient
-
+from scripts.api_client import APIError, BaseAPIClient, RateLimitError
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -74,7 +74,7 @@ def test_successful_get_request():
 
     assert result == {"key": "value"}
     mock_req.assert_called_once()
-    args, kwargs = mock_req.call_args
+    args, _kwargs = mock_req.call_args
     assert args[0] == "GET"
     assert "v1/resource" in args[1]
 
@@ -101,9 +101,11 @@ def test_429_triggers_retry():
     resp_429 = make_response(429, headers={"Retry-After": "1"})
     resp_200 = make_response(200, {"ok": True})
 
-    with patch("requests.Session.request", side_effect=[resp_429, resp_200]) as mock_req:
-        with patch("time.sleep") as mock_sleep:
-            result = client.get("/v1/resource")
+    with (
+        patch("requests.Session.request", side_effect=[resp_429, resp_200]) as mock_req,
+        patch("time.sleep") as mock_sleep,
+    ):
+        result = client.get("/v1/resource")
 
     assert result == {"ok": True}
     assert mock_req.call_count == 2
@@ -122,9 +124,11 @@ def test_403_rate_limit_triggers_retry():
     )
     resp_200 = make_response(200, {"ok": True})
 
-    with patch("requests.Session.request", side_effect=[resp_403, resp_200]) as mock_req:
-        with patch("time.sleep"):
-            result = client.get("/v1/resource")
+    with (
+        patch("requests.Session.request", side_effect=[resp_403, resp_200]) as mock_req,
+        patch("time.sleep"),
+    ):
+        result = client.get("/v1/resource")
 
     assert result == {"ok": True}
     assert mock_req.call_count == 2
@@ -148,10 +152,12 @@ def test_403_rate_limit_reset_is_epoch_not_duration():
     )
     resp_200 = make_response(200, {"ok": True})
 
-    with patch("requests.Session.request", side_effect=[resp_403, resp_200]):
-        with patch("time.time", return_value=fixed_now):
-            with patch("time.sleep") as mock_sleep:
-                result = client.get("/v1/resource")
+    with (
+        patch("requests.Session.request", side_effect=[resp_403, resp_200]),
+        patch("time.time", return_value=fixed_now),
+        patch("time.sleep") as mock_sleep,
+    ):
+        result = client.get("/v1/resource")
 
     assert result == {"ok": True}
     mock_sleep.assert_called_once_with(42)
@@ -172,10 +178,12 @@ def test_403_rate_limit_reset_in_the_past_sleeps_minimum_one_second():
     )
     resp_200 = make_response(200, {"ok": True})
 
-    with patch("requests.Session.request", side_effect=[resp_403, resp_200]):
-        with patch("time.time", return_value=fixed_now):
-            with patch("time.sleep") as mock_sleep:
-                client.get("/v1/resource")
+    with (
+        patch("requests.Session.request", side_effect=[resp_403, resp_200]),
+        patch("time.time", return_value=fixed_now),
+        patch("time.sleep") as mock_sleep,
+    ):
+        client.get("/v1/resource")
 
     mock_sleep.assert_called_once_with(1)
 
@@ -191,9 +199,11 @@ def test_500_retries_with_backoff():
     resp_500 = make_response(500)
     resp_200 = make_response(200, {"ok": True})
 
-    with patch("requests.Session.request", side_effect=[resp_500, resp_500, resp_200]):
-        with patch("time.sleep") as mock_sleep:
-            result = client.get("/v1/resource")
+    with (
+        patch("requests.Session.request", side_effect=[resp_500, resp_500, resp_200]),
+        patch("time.sleep") as mock_sleep,
+    ):
+        result = client.get("/v1/resource")
 
     assert result == {"ok": True}
     # First retry waits 1s, second retry waits 2s
@@ -206,10 +216,12 @@ def test_max_retries_exceeded_raises():
     client = BaseAPIClient(base_url="https://api.example.com")
     resp_500 = make_response(500)
 
-    with patch("requests.Session.request", side_effect=[resp_500] * 4):
-        with patch("time.sleep"):
-            with pytest.raises(APIError) as exc_info:
-                client.get("/v1/resource")
+    with (
+        patch("requests.Session.request", side_effect=[resp_500] * 4),
+        patch("time.sleep"),
+        pytest.raises(APIError) as exc_info,
+    ):
+        client.get("/v1/resource")
 
     assert exc_info.value.status_code == 500
 
@@ -224,9 +236,11 @@ def test_400_raises_immediately():
     client = BaseAPIClient(base_url="https://api.example.com")
     resp_400 = make_response(400, {"error": "bad request"})
 
-    with patch("requests.Session.request", return_value=resp_400) as mock_req:
-        with pytest.raises(APIError) as exc_info:
-            client.get("/v1/resource")
+    with (
+        patch("requests.Session.request", return_value=resp_400) as mock_req,
+        pytest.raises(APIError) as exc_info,
+    ):
+        client.get("/v1/resource")
 
     assert exc_info.value.status_code == 400
     assert mock_req.call_count == 1  # no retry
@@ -237,9 +251,11 @@ def test_401_raises_immediately():
     client = BaseAPIClient(base_url="https://api.example.com")
     resp_401 = make_response(401, {"error": "unauthorized"})
 
-    with patch("requests.Session.request", return_value=resp_401) as mock_req:
-        with pytest.raises(APIError) as exc_info:
-            client.get("/v1/resource")
+    with (
+        patch("requests.Session.request", return_value=resp_401) as mock_req,
+        pytest.raises(APIError) as exc_info,
+    ):
+        client.get("/v1/resource")
 
     assert exc_info.value.status_code == 401
     assert mock_req.call_count == 1  # no retry

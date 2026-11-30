@@ -27,7 +27,8 @@ def _small_limit(monkeypatch, total: int = 1024):
 
 def test_anonymous_upload_is_redirected_without_reading_the_body(patched_sessions):
     response = TestClient(create_app()).post(
-        "/audit/run", files={"accounts": ("accounts.csv", b"x" * 100, "text/csv")},
+        "/audit/run",
+        files={"accounts": ("accounts.csv", b"x" * 100, "text/csv")},
         follow_redirects=False,
     )
     assert response.status_code == 303
@@ -87,8 +88,7 @@ async def _run(guard, session, headers, chunks=(), path="/audit/run", method="PO
     async def send(message):
         sent.append(message)
 
-    scope = {"type": "http", "method": method, "path": path,
-             "headers": headers, "session": session}
+    scope = {"type": "http", "method": method, "path": path, "headers": headers, "session": session}
     await guard(scope, receive, send)
     return [m["status"] for m in sent if m["type"] == "http.response.start"], len(calls)
 
@@ -124,8 +124,11 @@ def _capped_guard(default_cap=100, caps=None):
         await send({"type": "http.response.body", "body": b"ok"})
 
     return UploadGuardMiddleware(
-        inner, paths=("/audit/run",), limit=lambda: 10_000,
-        caps=caps or {"/hook": 300}, default_cap=default_cap,
+        inner,
+        paths=("/audit/run",),
+        limit=lambda: 10_000,
+        caps=caps or {"/hook": 300},
+        default_cap=default_cap,
     )
 
 

@@ -22,7 +22,7 @@ import argparse
 import json
 import logging
 import re
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from scripts.config import get_config
 from scripts.firecrawl_client import FirecrawlClient
@@ -167,13 +167,13 @@ class G2FirecrawlScanner:
         Returns:
             ScanResult with g2_review signals.
         """
-        started_at = datetime.now(timezone.utc)
+        started_at = datetime.now(UTC)
 
         if not self._api_key:
             return ScanResult(
                 scan_type="g2_review",
                 started_at=started_at,
-                completed_at=datetime.now(timezone.utc),
+                completed_at=datetime.now(UTC),
                 signals_found=[],
                 total_raw_results=0,
                 total_after_dedup=0,
@@ -192,14 +192,14 @@ class G2FirecrawlScanner:
             if use_extraction:
                 try:
                     vendor_signals = self._scan_with_extraction(review_url, vendor["display"])
-                except Exception as exc:
+                except Exception as exc:  # noqa: BLE001 -- try markdown even when extraction fails while parsing
                     msg = f"G2 Firecrawl extraction failed for {vendor['display']}: {exc}"
                     logger.warning(msg)
                     errors.append(msg)
                     # Fall back to markdown scraping
                     try:
                         vendor_signals = self._scan_with_markdown(review_url, vendor["display"])
-                    except Exception as exc2:
+                    except Exception as exc2:  # noqa: BLE001 -- skip this vendor when its fallback also fails
                         msg = f"G2 Firecrawl markdown fallback also failed for {vendor['display']}: {exc2}"
                         logger.warning(msg)
                         errors.append(msg)
@@ -207,7 +207,7 @@ class G2FirecrawlScanner:
             else:
                 try:
                     vendor_signals = self._scan_with_markdown(review_url, vendor["display"])
-                except Exception as exc:
+                except Exception as exc:  # noqa: BLE001 -- keep other vendors running after a scrape or parse failure
                     msg = f"G2 Firecrawl scrape failed for {vendor['display']}: {exc}"
                     logger.warning(msg)
                     errors.append(msg)
@@ -223,7 +223,7 @@ class G2FirecrawlScanner:
         return ScanResult(
             scan_type="g2_review",
             started_at=started_at,
-            completed_at=datetime.now(timezone.utc),
+            completed_at=datetime.now(UTC),
             signals_found=signals,
             total_raw_results=total_raw,
             total_after_dedup=len(signals),

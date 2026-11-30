@@ -1,9 +1,10 @@
 from pathlib import Path
 
 import pytest
-from scripts.models import Signal, SignalStrength, ICPScore
-from scripts.signal_aggregator import aggregate_and_score
+
 from scripts.config_loader import load_config
+from scripts.models import ICPScore, Signal, SignalStrength
+from scripts.signal_aggregator import aggregate_and_score
 
 
 def _make_signal(

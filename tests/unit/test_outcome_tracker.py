@@ -2,12 +2,18 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone, timedelta
+from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from scripts.db import create_db_engine, init_db
-from scripts.db import OutcomeEvent, OutreachEvent, TrackedSignal, get_session
+from scripts.db import (
+    OutcomeEvent,
+    OutreachEvent,
+    TrackedSignal,
+    create_db_engine,
+    get_session,
+    init_db,
+)
 from scripts.outcome_tracker import (
     create_campaign,
     get_best_performing_signals,
@@ -16,7 +22,6 @@ from scripts.outcome_tracker import (
     log_outreach,
     log_signal,
 )
-
 
 # ---------------------------------------------------------------------------
 # Fixtures
@@ -75,8 +80,8 @@ def test_full_feedback_loop(engine, campaign_id):
 
 def test_logs_analytics_metadata(engine, campaign_id):
     """Optional analytics fields are persisted without changing old callers."""
-    detected_at = datetime.now(timezone.utc) - timedelta(hours=6)
-    sent_at = datetime.now(timezone.utc)
+    detected_at = datetime.now(UTC) - timedelta(hours=6)
+    sent_at = datetime.now(UTC)
     sig_id = log_signal(
         engine,
         campaign_id,
@@ -255,7 +260,7 @@ def test_conversion_rates_filter_by_campaign(engine):
 
 def test_conversion_rates_filter_by_date_range(engine, campaign_id):
     """Date range filter works correctly."""
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     old = now - timedelta(days=30)
 
     log_signal(

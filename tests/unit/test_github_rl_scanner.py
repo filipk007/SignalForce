@@ -11,17 +11,16 @@ from datetime import datetime
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
-
-from scripts.models import SignalStrength, ScanResult
+from scripts.config_loader import ScannerConfig
+from scripts.models import ScanResult, SignalStrength
 from scripts.scanners.github_scanner import (
     GitHubClient,
     _build_search_queries,
+    _create_signal,
     _is_organization,
     _score_org,
-    _create_signal,
     scan,
 )
-from scripts.config_loader import ScannerConfig
 
 # ---------------------------------------------------------------------------
 # Fixtures helpers

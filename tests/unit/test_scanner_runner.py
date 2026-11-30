@@ -2,16 +2,16 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+import logging
+from datetime import UTC, datetime
 from pathlib import Path
 from unittest.mock import MagicMock, patch
-import logging
 
 import pytest
 
-from scripts.config_loader import load_config, ScannerConfig
+from scripts.config_loader import ScannerConfig, load_config
 from scripts.models import ScanResult, Signal, SignalStrength
-from scripts.scanner_runner import run_all_scanners, _has_keywords
+from scripts.scanner_runner import _has_keywords, run_all_scanners
 
 _FIXTURES = Path(__file__).parent.parent / "fixtures"
 
@@ -27,7 +27,7 @@ def _make_signal(signal_type: str = "github") -> Signal:
 
 
 def _make_scan_result(signals: list[Signal] | None = None) -> ScanResult:
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     return ScanResult(
         scan_type="github",
         started_at=now,

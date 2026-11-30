@@ -4,13 +4,12 @@ from __future__ import annotations
 
 from unittest.mock import MagicMock, patch
 
-
 from scripts.config_loader import ScannerConfig
 from scripts.models import SignalStrength
 from scripts.scanners.firecrawl_search_scanner import (
     _extract_domain,
-    _score_result,
     _result_to_signal,
+    _score_result,
     scan,
 )
 

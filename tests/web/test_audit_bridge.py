@@ -24,7 +24,13 @@ def exported(monkeypatch, sample):
     def fake_export(session, tenant_id: int, out_dir: Path) -> dict[str, int]:
         calls.append(tenant_id)
         Path(out_dir).mkdir(parents=True, exist_ok=True)
-        for name in ("accounts.csv", "signals.csv", "outcomes.csv", "engagements.csv", "audit.json"):
+        for name in (
+            "accounts.csv",
+            "signals.csv",
+            "outcomes.csv",
+            "engagements.csv",
+            "audit.json",
+        ):
             (Path(out_dir) / name).write_bytes(sample[name])
         return {"accounts": 400, "signals": 50, "outcomes": 10, "engagements": 5}
 
@@ -45,7 +51,9 @@ def _outcomes(sample):
     return {"outcomes": ("outcomes.csv", sample["outcomes.csv"], "text/csv")}
 
 
-def test_audits_the_tenants_exported_signals_with_uploaded_outcomes(patched_sessions, exported, sample):
+def test_audits_the_tenants_exported_signals_with_uploaded_outcomes(
+    patched_sessions, exported, sample
+):
     client = _client(patched_sessions, "alpha")
     response = client.post("/audit/from-watchlist", files=_outcomes(sample))
     assert response.status_code == 200 and response.text.startswith("<!DOCTYPE html>")
@@ -75,8 +83,14 @@ def test_outcomes_are_required(patched_sessions, exported):
 
 def test_no_signals_yet_is_a_clear_422(patched_sessions, monkeypatch, sample):
     monkeypatch.setattr(
-        routes_audit, "export_tenant",
-        lambda session, tenant_id, out_dir: {"accounts": 3, "signals": 0, "outcomes": 0, "engagements": 0},
+        routes_audit,
+        "export_tenant",
+        lambda session, tenant_id, out_dir: {
+            "accounts": 3,
+            "signals": 0,
+            "outcomes": 0,
+            "engagements": 0,
+        },
     )
     client = _client(patched_sessions, "alpha")
     response = client.post("/audit/from-watchlist", files=_outcomes(sample))

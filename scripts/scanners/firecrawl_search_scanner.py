@@ -17,7 +17,7 @@ from __future__ import annotations
 import argparse
 import json
 import logging
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from scripts.config import get_config
 from scripts.firecrawl_client import FirecrawlClient
@@ -90,10 +90,11 @@ def _result_to_signal(
         return None
 
     domain = _extract_domain(url)
-    if not domain or domain in ("github.com", "linkedin.com", "twitter.com", "x.com"):
-        # Skip social/profile pages — we want company sites
-        if not any(domain.endswith(tld) for tld in (".io", ".ai", ".com", ".dev", ".co")):
-            return None
+    # Skip social/profile pages — we want company sites
+    if (not domain or domain in ("github.com", "linkedin.com", "twitter.com", "x.com")) and not any(
+        domain.endswith(tld) for tld in (".io", ".ai", ".com", ".dev", ".co")
+    ):
+        return None
 
     title = result.get("title", "")
     description = result.get("description", "")
@@ -136,14 +137,14 @@ def scan(config: ScannerConfig) -> ScanResult:
     Returns:
         ScanResult with Signal objects for each discovered company.
     """
-    started_at = datetime.now(timezone.utc)
+    started_at = datetime.now(UTC)
 
     app_config = get_config()
     if not app_config.firecrawl_api_key:
         return ScanResult(
             scan_type="firecrawl_search",
             started_at=started_at,
-            completed_at=datetime.now(timezone.utc),
+            completed_at=datetime.now(UTC),
             signals_found=[],
             total_raw_results=0,
             total_after_dedup=0,
@@ -162,7 +163,7 @@ def scan(config: ScannerConfig) -> ScanResult:
         return ScanResult(
             scan_type="firecrawl_search",
             started_at=started_at,
-            completed_at=datetime.now(timezone.utc),
+            completed_at=datetime.now(UTC),
             signals_found=[],
             total_raw_results=0,
             total_after_dedup=0,
@@ -185,7 +186,7 @@ def scan(config: ScannerConfig) -> ScanResult:
                 limit=config.custom_params.get("search_limit", 10),
                 scrape_options={"formats": ["markdown"]},
             )
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 -- continue the remaining queries without chaining upstream errors
             msg = f"Firecrawl search failed for '{query[:60]}': {exc}"
             logger.warning(msg)
             errors.append(msg)
@@ -213,7 +214,7 @@ def scan(config: ScannerConfig) -> ScanResult:
     return ScanResult(
         scan_type="firecrawl_search",
         started_at=started_at,
-        completed_at=datetime.now(timezone.utc),
+        completed_at=datetime.now(UTC),
         signals_found=signals,
         total_raw_results=total_raw,
         total_after_dedup=len(signals),

@@ -2,4 +2,4 @@
 
 from scripts.scanners.base import ScannerConfig, ScanResult, Signal, SignalStrength
 
-__all__ = ["ScannerConfig", "ScanResult", "Signal", "SignalStrength"]
+__all__ = ["ScanResult", "ScannerConfig", "Signal", "SignalStrength"]

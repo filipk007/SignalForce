@@ -17,7 +17,8 @@ import json
 import logging
 import re
 from collections import defaultdict
-from datetime import datetime, timezone
+from datetime import UTC, datetime
+from typing import ClassVar
 
 from scripts.api_client import BaseAPIClient
 from scripts.scanners.base import ScannerConfig, ScanResult, Signal, SignalStrength
@@ -63,7 +64,8 @@ class JobPostingClient(BaseAPIClient):
                 "/search",
                 params={"q": query, "num": num_results, "api_key": self._api_key},
             )
-        except Exception as exc:
+        # The request carries the API key in its URL. Keep chained exceptions out of logs.
+        except Exception as exc:  # noqa: BLE001 -- isolate errors at the job search boundary
             logger.warning("Job search request failed for query '%s': %s", query, exc)
             return []
 
@@ -133,8 +135,13 @@ _DEFAULT_SKILLS: list[str] = [
 class JobPostingScanner:
     """Scanner that detects companies actively hiring via job boards."""
 
-    JOB_BOARD_DOMAINS = ["linkedin.com", "lever.co", "greenhouse.io", "ashbyhq.com"]
-    JOB_TITLES: list[str] = []
+    JOB_BOARD_DOMAINS: ClassVar[list[str]] = [
+        "linkedin.com",
+        "lever.co",
+        "greenhouse.io",
+        "ashbyhq.com",
+    ]
+    JOB_TITLES: ClassVar[list[str]] = []
 
     def __init__(
         self,
@@ -165,7 +172,7 @@ class JobPostingScanner:
         6. Deduplicate: same company across multiple queries → single signal.
         7. Return ScanResult.
         """
-        started_at = datetime.now(timezone.utc)
+        started_at = datetime.now(UTC)
         queries = self._build_search_queries(lookback_days)
 
         company_postings: dict[str, list[dict]] = defaultdict(list)
@@ -175,7 +182,7 @@ class JobPostingScanner:
         for query in queries:
             try:
                 results = self._client.search_jobs(query)
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001 -- keep other job searches running without chaining provider errors
                 msg = f"Search query failed: '{query}' — {exc}"
                 logger.warning(msg)
                 errors.append(msg)
@@ -197,7 +204,7 @@ class JobPostingScanner:
             signal = self._create_signal(company, postings, score)
             signals.append(signal)
 
-        completed_at = datetime.now(timezone.utc)
+        completed_at = datetime.now(UTC)
 
         return ScanResult(
             scan_type="job_posting",
@@ -219,7 +226,7 @@ class JobPostingScanner:
         return [f"{title} {domain_filter}" for title in self.JOB_TITLES]
 
     # Job board slugs that represent the board itself, not a company
-    _BOARD_SLUGS = {"platform-engineering", "jobs", "job-boards"}
+    _BOARD_SLUGS: ClassVar[set[str]] = {"platform-engineering", "jobs", "job-boards"}
 
     def _extract_company_from_result(self, result: dict) -> str | None:
         """Attempt to extract a company name from a search result.
@@ -258,7 +265,7 @@ class JobPostingScanner:
                 found.append(skill)
         return found
 
-    _MOPS_TITLE_KEYWORDS = {
+    _MOPS_TITLE_KEYWORDS: ClassVar[set[str]] = {
         "marketing operations",
         "marketing technology",
         "marketing automation",

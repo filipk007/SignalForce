@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 
 from sqlalchemy import (
     Boolean,
@@ -25,7 +25,7 @@ JSONType = JSONB().with_variant(JSON(), "sqlite")
 
 
 def _utcnow() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 class Base(DeclarativeBase):
@@ -66,7 +66,7 @@ class Account(Base):
     account_metadata: Mapped[dict] = mapped_column(JSONType, default=dict)
 
     tenant: Mapped[Tenant] = relationship()
-    sources: Mapped[list["AccountSource"]] = relationship(back_populates="account")
+    sources: Mapped[list[AccountSource]] = relationship(back_populates="account")
 
 
 class AccountSource(Base):
@@ -117,7 +117,7 @@ class Probe(Base):
 
     tenant: Mapped[Tenant] = relationship()
     account_source: Mapped[AccountSource] = relationship()
-    scan_run: Mapped["ScanRun"] = relationship(back_populates="probes")
+    scan_run: Mapped[ScanRun] = relationship(back_populates="probes")
 
 
 class HoldoutScan(Base):
@@ -226,7 +226,7 @@ class SignalEvent(Base):
     tenant: Mapped[Tenant] = relationship()
     account: Mapped[Account] = relationship()
     account_source: Mapped[AccountSource | None] = relationship()
-    scan_run: Mapped["ScanRun | None"] = relationship(back_populates="signal_events")
+    scan_run: Mapped[ScanRun | None] = relationship(back_populates="signal_events")
 
 
 class Score(Base):

@@ -17,7 +17,7 @@ from __future__ import annotations
 import argparse
 import json
 import logging
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from scripts.config import get_config
 from scripts.firecrawl_client import FirecrawlClient
@@ -158,7 +158,7 @@ def _scrape_company(
             home_md = resp.get("markdown", "")
         all_markdown.append(home_md)
         pages_scraped.append(url)
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001 -- skip this host even on malformed upstream data
         logger.warning("Failed to scrape homepage for %s: %s", domain, exc)
         return None
 
@@ -176,7 +176,7 @@ def _scrape_company(
                     pages_scraped.append(page_url)
                     if page == "/careers":
                         hiring_language = _extract_hiring_language(page_md)
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001 -- continue with the other pages after a scrape failure
                 logger.debug("Could not scrape %s: %s", page_url, exc)
                 continue
 
@@ -273,14 +273,14 @@ def scan(config: ScannerConfig) -> ScanResult:
     Returns:
         ScanResult with Signal objects for each successfully scraped company.
     """
-    started_at = datetime.now(timezone.utc)
+    started_at = datetime.now(UTC)
 
     app_config = get_config()
     if not app_config.firecrawl_api_key:
         return ScanResult(
             scan_type="website_enrichment",
             started_at=started_at,
-            completed_at=datetime.now(timezone.utc),
+            completed_at=datetime.now(UTC),
             signals_found=[],
             total_raw_results=0,
             total_after_dedup=0,
@@ -300,7 +300,7 @@ def scan(config: ScannerConfig) -> ScanResult:
         return ScanResult(
             scan_type="website_enrichment",
             started_at=started_at,
-            completed_at=datetime.now(timezone.utc),
+            completed_at=datetime.now(UTC),
             signals_found=[],
             total_raw_results=0,
             total_after_dedup=0,
@@ -325,7 +325,7 @@ def scan(config: ScannerConfig) -> ScanResult:
             signal = _scrape_company(client, domain, scoring_keywords)
             if signal:
                 signals.append(signal)
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 -- keep other companies running without chaining upstream errors
             msg = f"Failed to enrich {domain}: {exc}"
             logger.warning(msg)
             errors.append(msg)
@@ -333,7 +333,7 @@ def scan(config: ScannerConfig) -> ScanResult:
     return ScanResult(
         scan_type="website_enrichment",
         started_at=started_at,
-        completed_at=datetime.now(timezone.utc),
+        completed_at=datetime.now(UTC),
         signals_found=signals,
         total_raw_results=total_raw,
         total_after_dedup=len(signals),

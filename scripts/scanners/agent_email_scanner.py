@@ -39,7 +39,7 @@ import argparse
 import logging
 import re
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Protocol
 
 import requests
@@ -93,7 +93,7 @@ _TRUNCATION_CEILING = _MAX_PAGES * _PER_PAGE
 
 
 def _utcnow() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 # ---------------------------------------------------------------------------
@@ -541,7 +541,9 @@ def _parse_gh_datetime(raw: str | None) -> datetime | None:
     if not raw:
         return None
     try:
-        return datetime.fromisoformat(raw.replace("Z", "+00:00"))
+        # Preserve the legacy handling of Z outside a full ISO time.
+        normalized = raw.replace("Z", "+00:00")
+        return datetime.fromisoformat(normalized)
     except ValueError:
         logger.warning("Could not parse GitHub timestamp: %r", raw)
         return None

@@ -13,7 +13,7 @@ the plan's fixture-omission test with a genuine failure-injection test
 
 from __future__ import annotations
 
-from datetime import date, datetime, timedelta, timezone
+from datetime import UTC, date, datetime, timedelta
 
 import pytest
 from sqlalchemy import create_engine, select
@@ -31,7 +31,7 @@ from scripts.storage.models import (
     Tenant,
 )
 
-NOW = datetime(2026, 8, 1, tzinfo=timezone.utc)
+NOW = datetime(2026, 8, 1, tzinfo=UTC)
 
 
 @pytest.fixture

@@ -156,10 +156,9 @@ def run_verify_stage(
         try:
             facts, usage = extract_careers_with_usage(html)
         except ExtractorError:
-            logger.error(
+            logger.exception(
                 "verify extraction failed",
                 extra={"tenant_id": tenant_id, "account_source_id": source.id},
-                exc_info=True,
             )
             failed += 1
             continue
@@ -173,10 +172,9 @@ def run_verify_stage(
         try:
             result = diff_facts(previous, current)
         except (ValueError, KeyError):
-            logger.error(
+            logger.exception(
                 "verify diff failed",
                 extra={"tenant_id": tenant_id, "account_source_id": source.id},
-                exc_info=True,
             )
             failed += 1
             continue
