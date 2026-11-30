@@ -7,12 +7,11 @@ No real API calls are made.
 from __future__ import annotations
 
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
-
-from scripts.models import SignalStrength, ScanResult, Signal
+from scripts.models import ScanResult, Signal, SignalStrength
 
 # ---------------------------------------------------------------------------
 # Fixture helpers
@@ -76,7 +75,7 @@ def make_ashby_result(company_slug: str, role: str) -> dict:
 
 def make_scanner_with_defaults():
     """Build a JobPostingScanner without calling __init__, with defaults set."""
-    from scripts.scanners.job_scanner import JobPostingScanner, _DEFAULT_SKILLS
+    from scripts.scanners.job_scanner import _DEFAULT_SKILLS, JobPostingScanner
 
     scanner = JobPostingScanner.__new__(JobPostingScanner)
     scanner._skills = _DEFAULT_SKILLS
@@ -673,8 +672,8 @@ class TestCLI:
 
         mock_result = ScanResult(
             scan_type="job_posting",
-            started_at=datetime.now(timezone.utc),
-            completed_at=datetime.now(timezone.utc),
+            started_at=datetime.now(UTC),
+            completed_at=datetime.now(UTC),
             signals_found=[],
             total_raw_results=0,
             total_after_dedup=0,
@@ -712,8 +711,8 @@ class TestCLI:
 
         mock_result = ScanResult(
             scan_type="job_posting",
-            started_at=datetime.now(timezone.utc),
-            completed_at=datetime.now(timezone.utc),
+            started_at=datetime.now(UTC),
+            completed_at=datetime.now(UTC),
             signals_found=[weak_signal],
             total_raw_results=1,
             total_after_dedup=1,
@@ -737,8 +736,8 @@ class TestCLI:
 
         mock_result = ScanResult(
             scan_type="job_posting",
-            started_at=datetime.now(timezone.utc),
-            completed_at=datetime.now(timezone.utc),
+            started_at=datetime.now(UTC),
+            completed_at=datetime.now(UTC),
             signals_found=[],
             total_raw_results=0,
             total_after_dedup=0,

@@ -18,18 +18,29 @@ def _resolver(*addresses: str):
 @pytest.mark.parametrize(
     "address",
     [
-        "127.0.0.1", "10.0.0.5", "172.16.3.4", "192.168.1.1",
-        "169.254.169.254",          # cloud metadata
-        "100.64.0.1",               # carrier-grade NAT
-        "0.0.0.0", "::1", "fe80::1", "fdaa::1",
-        "::ffff:10.0.0.1",          # IPv4-mapped private
-        "224.0.0.1",                # multicast
-        "64:ff9b::a00:1", "64:ff9b::7f00:1", "64:ff9b::a9fe:a9fe",  # NAT64 embedding private v4
-        "64:ff9b:1::1",             # local-use NAT64
-        "::10.0.0.1", "::127.0.0.1", "::a9fe:a9fe",  # IPv4-compatible
-        "::ffff:0:10.0.0.1",        # SIIT
-        "2002:a00:1::", "2002:a9fe:a9fe::",  # 6to4 embedding private v4
-        "fec0::1",                  # deprecated site-local
+        "127.0.0.1",
+        "10.0.0.5",
+        "172.16.3.4",
+        "192.168.1.1",
+        "169.254.169.254",  # cloud metadata
+        "100.64.0.1",  # carrier-grade NAT
+        "0.0.0.0",
+        "::1",
+        "fe80::1",
+        "fdaa::1",
+        "::ffff:10.0.0.1",  # IPv4-mapped private
+        "224.0.0.1",  # multicast
+        "64:ff9b::a00:1",
+        "64:ff9b::7f00:1",
+        "64:ff9b::a9fe:a9fe",  # NAT64 embedding private v4
+        "64:ff9b:1::1",  # local-use NAT64
+        "::10.0.0.1",
+        "::127.0.0.1",
+        "::a9fe:a9fe",  # IPv4-compatible
+        "::ffff:0:10.0.0.1",  # SIIT
+        "2002:a00:1::",
+        "2002:a9fe:a9fe::",  # 6to4 embedding private v4
+        "fec0::1",  # deprecated site-local
     ],
 )
 def test_non_public_addresses_are_blocked(address):
@@ -113,7 +124,9 @@ async def test_redirect_to_an_internal_address_is_blocked_before_it_is_requested
 @pytest.mark.asyncio
 async def test_a_public_request_goes_through(monkeypatch):
     monkeypatch.setattr(
-        guard.socket, "getaddrinfo", lambda host, port, *a, **k: _resolver("93.184.216.34")(host, port)
+        guard.socket,
+        "getaddrinfo",
+        lambda host, port, *a, **k: _resolver("93.184.216.34")(host, port),
     )
     transport = httpx.MockTransport(lambda request: httpx.Response(200, text="ok"))
     async with guarded_client(transport=transport) as client:

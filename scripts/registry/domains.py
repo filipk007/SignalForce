@@ -20,8 +20,7 @@ def normalize_domain(raw: str) -> str:
         raise InvalidDomain("empty entry")
     host = urlsplit(text).netloc if "//" in text else text.split("/")[0]
     host = host.split("@")[-1].split(":")[0].rstrip(".")
-    if host.startswith("www."):
-        host = host[4:]
+    host = host.removeprefix("www.")
     labels = host.split(".")
     if len(host) > 253 or len(labels) < 2 or not all(_LABEL.match(label) for label in labels):
         raise InvalidDomain(f"{raw.strip()!r} is not a domain")

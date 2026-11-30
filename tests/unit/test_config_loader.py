@@ -1,12 +1,14 @@
 """Tests for config loading and validation."""
 
 from pathlib import Path
+
 import pytest
 import yaml
+from pydantic import ValidationError
 
 from scripts.config_loader import (
-    load_config,
     SignalForceConfig,
+    load_config,
 )
 
 _FIXTURES = Path(__file__).parent.parent / "fixtures"
@@ -31,7 +33,7 @@ class TestLoadConfig:
             load_config(bad)
 
     def test_raises_on_schema_violation(self) -> None:
-        with pytest.raises(Exception):  # pydantic.ValidationError
+        with pytest.raises(ValidationError):
             load_config(_BAD)
 
     def test_ignores_extra_fields(self, tmp_path: Path) -> None:

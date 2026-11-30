@@ -13,12 +13,11 @@ Weights, half-lives, and grade thresholds are loaded from SignalForceConfig.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
+from scripts.config_loader import SignalForceConfig
 from scripts.models import ICPScore, Signal
 from scripts.recency import apply_recency_weight
-from scripts.config_loader import SignalForceConfig
-
 
 # Breadth multiplier keyed on number of unique source types;
 # values beyond 3 use _BREADTH_FALLBACK.
@@ -65,7 +64,7 @@ class IntentScorer:
         if not signals:
             return 0.0
         if now is None:
-            now = datetime.now(timezone.utc)
+            now = datetime.now(UTC)
 
         total = 0.0
         for signal in signals:
@@ -127,6 +126,7 @@ class IntentScorer:
 
 if __name__ == "__main__":  # pragma: no cover
     import sys
+
     from scripts.config_loader import load_config
 
     config = load_config()

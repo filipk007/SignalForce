@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import logging
 from collections import defaultdict
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from scripts.scanners.base import ScannerConfig, ScanResult, Signal, SignalStrength
 
@@ -71,7 +71,7 @@ class LinkedInActivityScanner:
         Returns ScanResult with signals grouped by company.
         """
         if now is None:
-            now = datetime.now(timezone.utc)
+            now = datetime.now(UTC)
 
         started_at = now
         cutoff = now - timedelta(hours=self.max_age_hours)
@@ -102,7 +102,7 @@ class LinkedInActivityScanner:
         return ScanResult(
             scan_type="linkedin_activity",
             started_at=started_at,
-            completed_at=datetime.now(timezone.utc),
+            completed_at=datetime.now(UTC),
             signals_found=signals,
             total_raw_results=total_raw,
             total_after_dedup=len(signals),
@@ -154,9 +154,11 @@ class LinkedInActivityScanner:
         if not ts_str:
             return None
         try:
-            dt = datetime.fromisoformat(ts_str.replace("Z", "+00:00"))
+            # Preserve the legacy handling of Z outside a full ISO time.
+            normalized = ts_str.replace("Z", "+00:00")
+            dt = datetime.fromisoformat(normalized)
             if dt.tzinfo is None:
-                dt = dt.replace(tzinfo=timezone.utc)
+                dt = dt.replace(tzinfo=UTC)
             return dt
         except (ValueError, TypeError):
             return None

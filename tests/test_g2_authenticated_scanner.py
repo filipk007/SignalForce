@@ -6,9 +6,9 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from scripts.scanners.g2_authenticated_scanner import G2AuthenticatedScanner, scan
 from scripts.config_loader import ScannerConfig
 from scripts.models import SignalStrength
+from scripts.scanners.g2_authenticated_scanner import G2AuthenticatedScanner, scan
 
 _REVIEW_PAGE_1 = {
     "reviews": [
@@ -133,7 +133,7 @@ def test_deduplicates_same_company_across_vendors(scanner: G2AuthenticatedScanne
     with patch.object(scanner._session, "get", return_value=_make_json_response(_REVIEW_PAGE_1)):
         result = scanner.scan(lookback_days=7)
     companies = [s.company_name for s in result.signals_found]
-    assert len(companies) == len(set(c.lower() for c in companies))
+    assert len(companies) == len({c.lower() for c in companies})
 
 
 def test_missing_cookie_returns_empty_with_no_crash() -> None:

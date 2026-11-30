@@ -195,10 +195,7 @@ class SignalStacker:
 
         if n1 == n2:
             return True
-        if n1 in n2 or n2 in n1:
-            return True
-
-        return False
+        return n1 in n2 or n2 in n1
 
     def _group_signals_by_company(self, signals: list[Signal]) -> dict[str, list[Signal]]:
         """Partition signals into groups, one per distinct company.

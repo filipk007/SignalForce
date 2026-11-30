@@ -7,12 +7,11 @@ No real API calls are made.
 from __future__ import annotations
 
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
-
-from scripts.models import SignalStrength, ScanResult, Signal
+from scripts.models import ScanResult, Signal, SignalStrength
 
 # ---------------------------------------------------------------------------
 # Fixture helpers
@@ -153,8 +152,9 @@ class TestScanReturnsScanResult:
 class TestLongerDefaultLookback:
     def test_default_lookback_is_30_days(self):
         """FundingTracker.scan() default lookback is 30 days (not 7)."""
-        from scripts.scanners.funding_scanner import FundingTracker
         import inspect
+
+        from scripts.scanners.funding_scanner import FundingTracker
 
         sig = inspect.signature(FundingTracker.scan)
         default_lookback = sig.parameters["lookback_days"].default
@@ -625,8 +625,8 @@ class TestCLI:
 
         mock_result = ScanResult(
             scan_type="funding_event",
-            started_at=datetime.now(timezone.utc),
-            completed_at=datetime.now(timezone.utc),
+            started_at=datetime.now(UTC),
+            completed_at=datetime.now(UTC),
             signals_found=[],
             total_raw_results=0,
             total_after_dedup=0,
@@ -671,8 +671,8 @@ class TestCLI:
 
         mock_result = ScanResult(
             scan_type="funding_event",
-            started_at=datetime.now(timezone.utc),
-            completed_at=datetime.now(timezone.utc),
+            started_at=datetime.now(UTC),
+            completed_at=datetime.now(UTC),
             signals_found=[weak_signal],
             total_raw_results=1,
             total_after_dedup=1,
@@ -696,8 +696,8 @@ class TestCLI:
 
         mock_result = ScanResult(
             scan_type="funding_event",
-            started_at=datetime.now(timezone.utc),
-            completed_at=datetime.now(timezone.utc),
+            started_at=datetime.now(UTC),
+            completed_at=datetime.now(UTC),
             signals_found=[],
             total_raw_results=0,
             total_after_dedup=0,

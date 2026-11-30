@@ -12,7 +12,6 @@ import base64
 import html
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from typing import Optional
 from urllib.parse import parse_qs, urlencode, urlparse
 
 from sqlalchemy.engine import Engine
@@ -28,7 +27,7 @@ TRACKING_PIXEL_HEADERS = {
 }
 
 
-def get_tracking_token(engine: Engine, outreach_event_id: int) -> Optional[str]:
+def get_tracking_token(engine: Engine, outreach_event_id: int) -> str | None:
     """Return the open tracking token for an outreach event, if one exists."""
     with get_session(engine) as session:
         row = session.query(OutreachEvent).filter(OutreachEvent.id == outreach_event_id).first()
@@ -76,10 +75,10 @@ def log_email_open(
     engine: Engine,
     tracking_token: str,
     *,
-    occurred_at: Optional[datetime] = None,
-    user_agent: Optional[str] = None,
-    ip_address: Optional[str] = None,
-) -> Optional[int]:
+    occurred_at: datetime | None = None,
+    user_agent: str | None = None,
+    ip_address: str | None = None,
+) -> int | None:
     """Record a unique email open for the outreach event matching ``tracking_token``.
 
     Returns the ``outcome_events.id`` for the created or existing open event.
@@ -122,8 +121,8 @@ def tracking_pixel_response(
     engine: Engine,
     tracking_token: str,
     *,
-    user_agent: Optional[str] = None,
-    ip_address: Optional[str] = None,
+    user_agent: str | None = None,
+    ip_address: str | None = None,
 ) -> tuple[int, dict[str, str], bytes]:
     """Record an open and return an HTTP-style transparent pixel response."""
     log_email_open(
@@ -145,7 +144,7 @@ def run_tracking_server(
     """Run a tiny local HTTP server for tracking pixel requests."""
 
     class TrackingHandler(BaseHTTPRequestHandler):
-        def do_GET(self) -> None:  # noqa: N802 - BaseHTTPRequestHandler API
+        def do_GET(self) -> None:
             parsed = urlparse(self.path)
             if parsed.path != path:
                 self.send_error(404)
@@ -175,7 +174,7 @@ def run_tracking_server(
         server.server_close()
 
 
-def _open_notes(*, user_agent: Optional[str], ip_address: Optional[str]) -> str:
+def _open_notes(*, user_agent: str | None, ip_address: str | None) -> str:
     parts = []
     if user_agent:
         parts.append(f"user_agent={user_agent[:200]}")

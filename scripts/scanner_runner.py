@@ -37,7 +37,7 @@ def run_all_scanners(config: SignalForceConfig) -> list[Signal]:
 
         try:
             module = importlib.import_module(scanner_config.module)
-            scan_fn = getattr(module, "scan")
+            scan_fn = module.scan
             result: ScanResult = scan_fn(scanner_config)
             logger.info("Scanner '%s' returned %d signals", name, len(result.signals_found))
             all_signals.extend(result.signals_found)

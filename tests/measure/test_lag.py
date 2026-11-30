@@ -13,11 +13,11 @@ same key.
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from scripts.measure.lag import DetectedChange, compute_recall
 
-NOW = datetime(2026, 8, 1, tzinfo=timezone.utc)
+NOW = datetime(2026, 8, 1, tzinfo=UTC)
 
 
 def _dc(account_id: int, source_type: str, offset_hours: float) -> DetectedChange:

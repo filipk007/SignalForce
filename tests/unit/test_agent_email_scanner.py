@@ -28,7 +28,6 @@ from scripts.scanners.agent_email_scanner import (
     scan_with_stats,
 )
 
-
 # ---------------------------------------------------------------------------
 # Fakes / builders
 # ---------------------------------------------------------------------------
@@ -222,7 +221,7 @@ class TestOwnerAndForkFiltering:
         config = make_scanner_config()
         ledger = FakeLedger()
         item = make_search_item("acme/agent-mailer")
-        result, stats = _run_scan(
+        _result, stats = _run_scan(
             config,
             ledger,
             search_side_effect=[make_search_response([item])],
@@ -281,7 +280,7 @@ class TestArchived:
         config = make_scanner_config()
         ledger = FakeLedger(seed={"someone-else/other-repo"})
         item = make_search_item("acme/agent-mailer")
-        result, stats = _run_scan(
+        result, _stats = _run_scan(
             config,
             ledger,
             search_side_effect=[make_search_response([item])],
@@ -315,7 +314,7 @@ class TestSeedingRun:
     def test_non_empty_ledger_is_not_a_seeding_run(self):
         config = make_scanner_config()
         ledger = FakeLedger(seed={"someone-else/other-repo"})
-        result, stats = _run_scan(
+        _result, stats = _run_scan(
             config,
             ledger,
             search_side_effect=[make_search_response([])],
@@ -352,7 +351,7 @@ class TestEnrichmentCallCount:
                 mock_client = MockClient.return_value
                 mock_client.search_code.side_effect = [make_search_response(items)]
                 mock_client.get_repo.side_effect = [make_repo_response("new-org/new-repo")]
-                result, stats = scan_with_stats(config, ledger)
+                _result, stats = scan_with_stats(config, ledger)
 
         assert mock_client.get_repo.call_count == 1
         mock_client.get_repo.assert_called_once_with("new-org/new-repo")
@@ -370,7 +369,7 @@ class TestTruncationWarning:
         ledger = FakeLedger(seed={"x/y"})
         item = make_search_item("acme/agent-mailer")
         with caplog.at_level("WARNING"):
-            result, stats = _run_scan(
+            _result, stats = _run_scan(
                 config,
                 ledger,
                 search_side_effect=[make_search_response([item], total=5000)],
@@ -386,7 +385,7 @@ class TestTruncationWarning:
         config = make_scanner_config()
         ledger = FakeLedger(seed={"x/y"})
         item = make_search_item("acme/agent-mailer")
-        result, stats = _run_scan(
+        _result, stats = _run_scan(
             config,
             ledger,
             search_side_effect=[make_search_response([item], total=42)],
@@ -578,7 +577,7 @@ class TestPagination:
                 mock_client.get_repo.side_effect = [
                     make_repo_response(f"acme/repo-{i}") for i in range(100)
                 ] + [make_repo_response("acme/final-repo")]
-                result, stats = scan_with_stats(config, ledger)
+                _result, stats = scan_with_stats(config, ledger)
 
         assert mock_client.search_code.call_count == 2
         assert stats.search_requests == 2

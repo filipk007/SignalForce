@@ -300,7 +300,9 @@ class ScoringConfig(BaseModel, frozen=True):
     icp_weight: float = 0.4
     intent_weight: float = 0.6
     grade_thresholds: dict[str, float] = {
-        "A": 8.0, "B": 5.0, "C": 2.0,
+        "A": 8.0,
+        "B": 5.0,
+        "C": 2.0,
     }
 
 
@@ -368,6 +370,7 @@ __all__ = ["ScannerConfig", "ScanResult", "Signal", "SignalStrength"]
 # scripts/scanners/__init__.py
 
 """Scanner package. Each scanner implements scan(ScannerConfig) -> ScanResult."""
+
 from scripts.scanners.base import ScannerConfig, ScanResult, Signal, SignalStrength
 
 __all__ = ["ScannerConfig", "ScanResult", "Signal", "SignalStrength"]
@@ -385,6 +388,7 @@ from scripts.config_loader import SignalForceConfig
 from scripts.models import ScanResult, Signal
 
 logger = logging.getLogger(__name__)
+
 
 def run_all_scanners(config: SignalForceConfig) -> list[Signal]:
     """Run all enabled scanners and return a flat list of Signal objects.
@@ -419,9 +423,14 @@ def run_all_scanners(config: SignalForceConfig) -> list[Signal]:
 
 def _has_keywords(config: ScannerConfig) -> bool:
     return bool(
-        config.keywords or config.topics or config.libraries
-        or config.queries or config.training_tags or config.card_keywords
-        or config.titles or config.skills
+        config.keywords
+        or config.topics
+        or config.libraries
+        or config.queries
+        or config.training_tags
+        or config.card_keywords
+        or config.titles
+        or config.skills
     )
 ```
 
@@ -434,6 +443,7 @@ A user who wants to add a CVE database scanner:
 
 from datetime import datetime, UTC
 from scripts.scanners.base import ScannerConfig, ScanResult, Signal, SignalStrength
+
 
 def scan(config: ScannerConfig) -> ScanResult:
     started = datetime.now(UTC)
@@ -519,6 +529,7 @@ def validate_github_metadata(self) -> "Signal":
             raise ValueError(...)
     return self
 
+
 # AFTER — validator removed from Signal model
 # GitHub scanner validates its own output before returning ScanResult
 ```
@@ -560,6 +571,7 @@ class SignalHalfLife:
     GITHUB_RL_REPO = 5
     ARXIV_PAPER = 10
     ...
+
 
 # AFTER (recency.py) — SignalHalfLife class REMOVED
 # Half-lives come from config.scoring.half_lives_days
@@ -690,6 +702,7 @@ Every entry point checks for config at startup:
 ```python
 # Added to scanner_runner.py, each scanner CLI, and skill-invoked scripts
 
+
 def check_config_exists(config_dir: Path = Path("config")) -> None:
     if not config_dir.exists() or not (config_dir / "config.yaml").exists():
         print(
@@ -744,19 +757,23 @@ class GitHubRLScanner:
         # uses self.RL_TOPICS, self.RL_LIBRARIES
         ...
 
+
 # AFTER
 from scripts.scanners.base import ScannerConfig, ScanResult, Signal, SignalStrength
 
+
 def scan(config: ScannerConfig) -> ScanResult:
-    topics = config.topics        # from config.yaml
+    topics = config.topics  # from config.yaml
     libraries = config.libraries  # from config.yaml
     # same GitHub API logic, reads from config instead of constants
     # scanner is responsible for validating its own output
     # (e.g., ensuring GitHub signals include repo_name in metadata)
     ...
 
+
 if __name__ == "__main__":
     from scripts.config_loader import load_config
+
     cfg = load_config()
     result = scan(cfg.scanners["github"])
     ...

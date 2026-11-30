@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import argparse
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -30,7 +30,7 @@ def create_invite(
 
 def revoke_invite(session: Session, label: str) -> int:
     """Revoke every live invite with this label. Returns how many were revoked."""
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     live = session.scalars(
         select(Invite).where(Invite.label == label, Invite.revoked_at.is_(None))
     ).all()
@@ -42,7 +42,9 @@ def revoke_invite(session: Session, label: str) -> int:
 
 def _list(session: Session) -> list[str]:
     rows = session.execute(
-        select(Invite, Tenant.slug).outerjoin(Tenant, Tenant.id == Invite.tenant_id).order_by(Invite.id)
+        select(Invite, Tenant.slug)
+        .outerjoin(Tenant, Tenant.id == Invite.tenant_id)
+        .order_by(Invite.id)
     ).all()
     return [
         f"{i.id}\t{i.label}\ttenant={slug or '-'}\towner={i.is_owner}\t"

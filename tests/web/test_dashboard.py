@@ -10,7 +10,7 @@ already uses for scripts.web.routes_health).
 from __future__ import annotations
 
 import contextlib
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import pytest
 from fastapi.testclient import TestClient
@@ -18,8 +18,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
-from scripts.web.auth import InviteIdentity, require_invite
-
+import scripts.web.routes_dashboard as dashboard_module
 from scripts.storage.models import (
     Account,
     AccountSource,
@@ -33,9 +32,9 @@ from scripts.storage.models import (
     Tenant,
 )
 from scripts.web.app import create_app
-import scripts.web.routes_dashboard as dashboard_module
+from scripts.web.auth import InviteIdentity, require_invite
 
-NOW = datetime(2026, 8, 7, tzinfo=timezone.utc)
+NOW = datetime(2026, 8, 7, tzinfo=UTC)
 
 
 @pytest.fixture

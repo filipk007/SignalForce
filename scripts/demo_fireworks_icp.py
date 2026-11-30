@@ -171,7 +171,7 @@ def main() -> None:
         try:
             brief = analyze_account(account, icp)
             briefs.append(brief)
-        except (RuntimeError, Exception) as exc:
+        except Exception as exc:  # noqa: BLE001 -- report the failed account and continue the demo
             print(f"  [error] Failed to analyze '{account.get('account_name', '?')}': {exc}")
             print()
 

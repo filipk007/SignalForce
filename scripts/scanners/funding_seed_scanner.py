@@ -12,7 +12,7 @@ Seed file path can be overridden via scanner custom_params:
 from __future__ import annotations
 
 import logging
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import yaml
@@ -37,7 +37,7 @@ def _score(amount_usd: int) -> SignalStrength:
 
 
 def scan(config: ScannerConfig) -> ScanResult:
-    started_at = datetime.now(timezone.utc)
+    started_at = datetime.now(UTC)
 
     seed_file_override = config.custom_params.get("seed_file")
     seed_file = Path(seed_file_override) if seed_file_override else _DEFAULT_SEED_FILE
@@ -46,7 +46,7 @@ def scan(config: ScannerConfig) -> ScanResult:
         return ScanResult(
             scan_type="funding_event",
             started_at=started_at,
-            completed_at=datetime.now(timezone.utc),
+            completed_at=datetime.now(UTC),
             signals_found=[],
             total_raw_results=0,
             total_after_dedup=0,
@@ -93,7 +93,7 @@ def scan(config: ScannerConfig) -> ScanResult:
     return ScanResult(
         scan_type="funding_event",
         started_at=started_at,
-        completed_at=datetime.now(timezone.utc),
+        completed_at=datetime.now(UTC),
         signals_found=signals,
         total_raw_results=len(events),
         total_after_dedup=len(signals),

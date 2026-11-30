@@ -14,7 +14,7 @@ from __future__ import annotations
 import argparse
 import json
 import logging
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from scripts.api_client import BaseAPIClient
@@ -150,9 +150,9 @@ class FundingTracker:
         Returns:
             ScanResult with Signal objects for each qualifying funding event.
         """
-        started_at = datetime.now(timezone.utc)
+        started_at = datetime.now(UTC)
         queries = self._build_search_queries(lookback_days)
-        min_date = (datetime.now(timezone.utc) - timedelta(days=lookback_days)).strftime("%Y-%m-%d")
+        min_date = (datetime.now(UTC) - timedelta(days=lookback_days)).strftime("%Y-%m-%d")
 
         seen_companies: dict[str, dict] = {}
         total_raw = 0
@@ -161,7 +161,7 @@ class FundingTracker:
         for query in queries:
             try:
                 rounds = self._client.search_funding_rounds(query, min_date=min_date)
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001 -- isolate failures from configurable funding backends
                 error_msg = f"Funding search query failed: {query!r} — {exc}"
                 logger.warning(error_msg)
                 errors.append(error_msg)
@@ -188,7 +188,7 @@ class FundingTracker:
             signal = self._create_signal(company_name, funding_data, score)
             signals.append(signal)
 
-        completed_at = datetime.now(timezone.utc)
+        completed_at = datetime.now(UTC)
 
         return ScanResult(
             scan_type="funding_event",

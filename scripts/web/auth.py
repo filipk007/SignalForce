@@ -5,7 +5,7 @@ from __future__ import annotations
 import hashlib
 import secrets
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from fastapi import Request
 from sqlalchemy import select
@@ -54,7 +54,7 @@ def authenticate(code: str) -> InviteIdentity | None:
         )
         if invite is None:
             return None
-        invite.last_used_at = datetime.now(timezone.utc)
+        invite.last_used_at = datetime.now(UTC)
         return _identity(invite)
 
 

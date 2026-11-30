@@ -207,6 +207,7 @@ Each scanner returns typed `Signal` objects with configurable keywords, scoring 
 from datetime import datetime, UTC
 from scripts.scanners.base import ScannerConfig, ScanResult, Signal, SignalStrength
 
+
 def scan(config: ScannerConfig) -> ScanResult:
     """Fetch signals from your source and return typed results."""
     started = datetime.now(UTC)

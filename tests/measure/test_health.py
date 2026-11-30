@@ -12,7 +12,7 @@ size; Phase 1's own exit-criterion data showed unchanged=83-97% of probes by des
 
 from __future__ import annotations
 
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 
 from scripts.measure.health import (
     ProbeOutcome,
@@ -27,7 +27,7 @@ RUN_DATE = date(2026, 8, 15)
 def _outcome(source_type: str, succeeded: bool, day: int = 15) -> ProbeOutcome:
     return ProbeOutcome(
         source_type=source_type,
-        fetched_at=datetime(2026, 8, day, 12, tzinfo=timezone.utc),
+        fetched_at=datetime(2026, 8, day, 12, tzinfo=UTC),
         succeeded=succeeded,
     )
 

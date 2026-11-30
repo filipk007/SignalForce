@@ -7,7 +7,7 @@ subsequent prospect. Cost in steady state: ~$0.002 per brief (Sonnet 4.6, cached
 from __future__ import annotations
 
 import os
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 import anthropic
@@ -225,7 +225,7 @@ Segment filters must use Salesforce SObject.Field__c conventions."""
         meta={
             **payload.get("meta", {}),
             "model": MODEL,
-            "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
             "cache_read_input_tokens": getattr(response.usage, "cache_read_input_tokens", 0),
             "cache_creation_input_tokens": getattr(
                 response.usage, "cache_creation_input_tokens", 0

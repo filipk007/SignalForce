@@ -7,10 +7,10 @@ DB file lives at data/signalforce.db with WAL mode for concurrent reads.
 from __future__ import annotations
 
 import logging
+from collections.abc import Iterator
 from contextlib import contextmanager
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import Iterator, Optional
 
 from sqlalchemy import (
     Column,
@@ -45,7 +45,7 @@ Base = declarative_base()
 
 
 def _utcnow() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 class Campaign(Base):  # type: ignore[misc]
@@ -146,7 +146,7 @@ def _enable_foreign_keys(dbapi_connection, _connection_record) -> None:  # type:
     cursor.close()
 
 
-def create_db_engine(db_url: Optional[str] = None) -> Engine:
+def create_db_engine(db_url: str | None = None) -> Engine:
     """Create a SQLAlchemy engine for the given database URL.
 
     Args:
@@ -165,7 +165,7 @@ def create_db_engine(db_url: Optional[str] = None) -> Engine:
     return engine
 
 
-def init_db(engine: Optional[Engine] = None) -> Engine:
+def init_db(engine: Engine | None = None) -> Engine:
     """Initialize the database: create all tables if they don't exist.
 
     Args:

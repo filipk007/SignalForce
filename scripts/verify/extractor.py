@@ -456,7 +456,7 @@ def _strip_for_extraction(html: str) -> str:
             sections.append("PAGE DATA (JSON):\n" + script_data)
         sections.append("LINKS:\n" + links)
         return "\n\n".join(sections)
-    except Exception:  # noqa: BLE001
+    except Exception:
         # Same posture as normalize_html: a parse failure must degrade to sending
         # the raw bytes, never abort the extraction over one malformed page.
         logger.warning("HTML strip-for-extraction failed; sending raw HTML", exc_info=True)

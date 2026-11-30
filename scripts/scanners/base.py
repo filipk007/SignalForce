@@ -7,4 +7,4 @@ Scanners import from here to get the types they need:
 from scripts.config_loader import ScannerConfig
 from scripts.models import ScanResult, Signal, SignalStrength
 
-__all__ = ["ScannerConfig", "ScanResult", "Signal", "SignalStrength"]
+__all__ = ["ScanResult", "ScannerConfig", "Signal", "SignalStrength"]

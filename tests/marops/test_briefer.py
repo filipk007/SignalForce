@@ -94,6 +94,8 @@ def test_generate_brief_raises_when_no_tool_use(monkeypatch):
 
 def test_generate_brief_raises_when_api_key_missing(monkeypatch):
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
-    with patch("scripts.marops.briefer.os.environ.get", return_value=None):
-        with pytest.raises(ValueError, match="ANTHROPIC_API_KEY not set"):
-            generate_brief(_CONFIG)
+    with (
+        patch("scripts.marops.briefer.os.environ.get", return_value=None),
+        pytest.raises(ValueError, match="ANTHROPIC_API_KEY not set"),
+    ):
+        generate_brief(_CONFIG)

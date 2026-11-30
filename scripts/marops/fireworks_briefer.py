@@ -22,7 +22,7 @@ from __future__ import annotations
 
 import json
 import logging
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from scripts.fireworks_client import build_fireworks_agent, run_agent_sync
 from scripts.marops.models import (
@@ -194,6 +194,6 @@ markdown code fences or any text outside the JSON object."""
             **payload.get("meta", {}),
             "model": "fireworks",
             "backend": "fireworks",
-            "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
         },
     )

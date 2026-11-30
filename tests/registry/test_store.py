@@ -9,7 +9,7 @@ change for every re-resolved source.
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
 from sqlalchemy import create_engine
@@ -122,7 +122,7 @@ def test_store_resolution_does_not_touch_last_hash(session):
 
     row = session.query(AccountSource).one()
     row.last_hash = "deadbeef"
-    fetched_at = datetime(2026, 1, 1, tzinfo=timezone.utc)
+    fetched_at = datetime(2026, 1, 1, tzinfo=UTC)
     row.last_fetched_at = fetched_at
     row.consecutive_failures = 2
     session.commit()

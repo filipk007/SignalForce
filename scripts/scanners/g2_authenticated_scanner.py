@@ -20,8 +20,8 @@ import logging
 import os
 import re
 import time
-from datetime import datetime, timezone
-from typing import Iterator
+from collections.abc import Iterator
+from datetime import UTC, datetime
 
 import requests
 
@@ -115,13 +115,13 @@ class G2AuthenticatedScanner:
     # ------------------------------------------------------------------
 
     def scan(self, lookback_days: int = 30) -> ScanResult:
-        started_at = datetime.now(timezone.utc)
+        started_at = datetime.now(UTC)
 
         if not self._session.headers.get("Cookie"):
             return ScanResult(
                 scan_type="g2_review",
                 started_at=started_at,
-                completed_at=datetime.now(timezone.utc),
+                completed_at=datetime.now(UTC),
                 signals_found=[],
                 total_raw_results=0,
                 total_after_dedup=0,
@@ -145,7 +145,7 @@ class G2AuthenticatedScanner:
                         seen.add(key)
                         signals.append(self._to_signal(review, vendor["display"]))
                     time.sleep(1.0)
-                except Exception as exc:
+                except Exception as exc:  # noqa: BLE001 -- isolate this vendor and rating without chaining session errors
                     msg = f"G2 fetch failed ({vendor['display']} ★{stars}): {exc}"
                     logger.warning(msg)
                     errors.append(msg)
@@ -153,7 +153,7 @@ class G2AuthenticatedScanner:
         return ScanResult(
             scan_type="g2_review",
             started_at=started_at,
-            completed_at=datetime.now(timezone.utc),
+            completed_at=datetime.now(UTC),
             signals_found=signals,
             total_raw_results=total_raw,
             total_after_dedup=len(signals),
@@ -192,7 +192,7 @@ class G2AuthenticatedScanner:
                 print("  401 Unauthorized — cookie is missing or invalid.")
             else:
                 print(f"  Unexpected status. Response text: {resp.text[:200]}")
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 -- CLI diagnostic prints a single error line
             print(f"  Error: {exc}")
 
     # ------------------------------------------------------------------

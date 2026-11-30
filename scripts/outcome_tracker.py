@@ -8,18 +8,18 @@ from __future__ import annotations
 
 import logging
 import secrets
-from datetime import datetime, timezone
-from typing import Any, Dict, List, Optional, Tuple
+from datetime import UTC, datetime
+from typing import Any
 
 from sqlalchemy import case, func
 from sqlalchemy.engine import Engine
 
 from scripts.db import (
+    _VALID_OUTCOME_TYPES,
     Campaign,
     OutcomeEvent,
     OutreachEvent,
     TrackedSignal,
-    _VALID_OUTCOME_TYPES,
     get_session,
 )
 
@@ -27,7 +27,7 @@ logger = logging.getLogger(__name__)
 
 
 def _utcnow() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 # ---------------------------------------------------------------------------
@@ -41,13 +41,13 @@ def log_signal(
     *,
     signal_type: str,
     company_name: str,
-    company_domain: Optional[str] = None,
+    company_domain: str | None = None,
     signal_strength: int,
     source_url: str = "",
-    detected_at: Optional[datetime] = None,
-    icp_grade: Optional[str] = None,
-    composite_score: Optional[float] = None,
-    scanner_name: Optional[str] = None,
+    detected_at: datetime | None = None,
+    icp_grade: str | None = None,
+    composite_score: float | None = None,
+    scanner_name: str | None = None,
 ) -> int:
     """Record a detected signal in the feedback loop.
 
@@ -79,13 +79,13 @@ def log_outreach(
     channel: str,
     template: str = "",
     angle: str = "",
-    sent_at: Optional[datetime] = None,
-    template_variant: Optional[str] = None,
-    subject_variant: Optional[str] = None,
-    cta_variant: Optional[str] = None,
-    experiment_tag: Optional[str] = None,
-    external_id: Optional[str] = None,
-    tracking_token: Optional[str] = None,
+    sent_at: datetime | None = None,
+    template_variant: str | None = None,
+    subject_variant: str | None = None,
+    cta_variant: str | None = None,
+    experiment_tag: str | None = None,
+    external_id: str | None = None,
+    tracking_token: str | None = None,
 ) -> int:
     """Record an outreach event linked to a tracked signal.
 
@@ -102,10 +102,10 @@ def log_outreach(
         if signal is not None and signal.detected_at is not None:
             detected_at = signal.detected_at
             if detected_at.tzinfo is None:
-                detected_at = detected_at.replace(tzinfo=timezone.utc)
+                detected_at = detected_at.replace(tzinfo=UTC)
             sent_at_for_delta = actual_sent_at
             if sent_at_for_delta.tzinfo is None:
-                sent_at_for_delta = sent_at_for_delta.replace(tzinfo=timezone.utc)
+                sent_at_for_delta = sent_at_for_delta.replace(tzinfo=UTC)
             detected_to_sent_hours = round(
                 (sent_at_for_delta - detected_at).total_seconds() / 3600,
                 4,
@@ -130,7 +130,7 @@ def log_outreach(
         return int(row.id)  # type: ignore[arg-type]
 
 
-def _new_tracking_token(channel: str) -> Optional[str]:
+def _new_tracking_token(channel: str) -> str | None:
     if channel != "email":
         return None
     return secrets.token_urlsafe(24)
@@ -142,8 +142,8 @@ def log_outcome(
     *,
     outcome_type: str,
     notes: str = "",
-    occurred_at: Optional[datetime] = None,
-    external_id: Optional[str] = None,
+    occurred_at: datetime | None = None,
+    external_id: str | None = None,
 ) -> int:
     """Record an outcome event linked to an outreach event.
 
@@ -193,10 +193,10 @@ def create_campaign(
 def get_conversion_rates(
     engine: Engine,
     *,
-    campaign_id: Optional[int] = None,
-    signal_type: Optional[str] = None,
-    date_range: Optional[Tuple[datetime, datetime]] = None,
-) -> Dict[str, Any]:
+    campaign_id: int | None = None,
+    signal_type: str | None = None,
+    date_range: tuple[datetime, datetime] | None = None,
+) -> dict[str, Any]:
     """Calculate conversion rates across the funnel.
 
     Returns a dict like::
@@ -244,7 +244,7 @@ def get_conversion_rates(
         total_outreach: int = outreach_q.scalar() or 0
 
         # Count outcomes by type
-        outcomes: Dict[str, int] = {}
+        outcomes: dict[str, int] = {}
         for otype in sorted(_VALID_OUTCOME_TYPES):
             outcome_q = (
                 session.query(func.count(OutcomeEvent.id))
@@ -287,9 +287,9 @@ def get_conversion_rates(
 def get_best_performing_signals(
     engine: Engine,
     *,
-    campaign_id: Optional[int] = None,
+    campaign_id: int | None = None,
     limit: int = 10,
-) -> List[Dict[str, Any]]:
+) -> list[dict[str, Any]]:
     """Return signal types ranked by conversion to positive outcomes.
 
     A positive outcome is any of: positive_reply, meeting_scheduled,
@@ -338,7 +338,7 @@ def get_best_performing_signals(
 
         rows = q.all()
 
-        results: List[Dict[str, Any]] = []
+        results: list[dict[str, Any]] = []
         for row in rows:
             total = row[1]
             positive = row[2]

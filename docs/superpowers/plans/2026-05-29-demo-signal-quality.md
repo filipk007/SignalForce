@@ -386,17 +386,20 @@ class TestFundingSeedScanner:
         """Scanner reads funding_seeds.yaml and emits funding_event signals."""
         from scripts.scanners.funding_seed_scanner import scan
 
-        seed_file = _write_seeds(tmp_path, {
-            "events": [
-                {
-                    "company": "Vanta",
-                    "amount_usd": 150_000_000,
-                    "stage": "Series D",
-                    "snippet": "Vanta raises $150M Series D to expand enterprise security compliance.",
-                    "source_url": "https://techcrunch.com/vanta-series-d",
-                }
-            ]
-        })
+        seed_file = _write_seeds(
+            tmp_path,
+            {
+                "events": [
+                    {
+                        "company": "Vanta",
+                        "amount_usd": 150_000_000,
+                        "stage": "Series D",
+                        "snippet": "Vanta raises $150M Series D to expand enterprise security compliance.",
+                        "source_url": "https://techcrunch.com/vanta-series-d",
+                    }
+                ]
+            },
+        )
         config = _make_config(str(seed_file))
         result = scan(config)
         assert len(result.signals_found) == 1
@@ -427,17 +430,20 @@ class TestFundingSeedScanner:
         """Funding ≥$50M should score STRONG signal strength."""
         from scripts.scanners.funding_seed_scanner import scan
 
-        seed_file = _write_seeds(tmp_path, {
-            "events": [
-                {
-                    "company": "BigCo",
-                    "amount_usd": 100_000_000,
-                    "stage": "Series C",
-                    "snippet": "Raised $100M.",
-                    "source_url": "https://example.com",
-                }
-            ]
-        })
+        seed_file = _write_seeds(
+            tmp_path,
+            {
+                "events": [
+                    {
+                        "company": "BigCo",
+                        "amount_usd": 100_000_000,
+                        "stage": "Series C",
+                        "snippet": "Raised $100M.",
+                        "source_url": "https://example.com",
+                    }
+                ]
+            },
+        )
         config = _make_config(str(seed_file))
         result = scan(config)
         assert result.signals_found[0].signal_strength == SignalStrength.STRONG
@@ -446,17 +452,20 @@ class TestFundingSeedScanner:
         """Funding <$10M should score WEAK signal strength."""
         from scripts.scanners.funding_seed_scanner import scan
 
-        seed_file = _write_seeds(tmp_path, {
-            "events": [
-                {
-                    "company": "SmallCo",
-                    "amount_usd": 5_000_000,
-                    "stage": "Seed",
-                    "snippet": "Raised $5M seed round.",
-                    "source_url": "https://example.com",
-                }
-            ]
-        })
+        seed_file = _write_seeds(
+            tmp_path,
+            {
+                "events": [
+                    {
+                        "company": "SmallCo",
+                        "amount_usd": 5_000_000,
+                        "stage": "Seed",
+                        "snippet": "Raised $5M seed round.",
+                        "source_url": "https://example.com",
+                    }
+                ]
+            },
+        )
         config = _make_config(str(seed_file))
         result = scan(config)
         assert result.signals_found[0].signal_strength == SignalStrength.WEAK
@@ -498,7 +507,7 @@ logger = logging.getLogger(__name__)
 
 _DEFAULT_SEED_FILE = Path(__file__).parent.parent.parent / "config" / "funding_seeds.yaml"
 
-_STRONG_THRESHOLD_USD = 50_000_000   # ≥$50M → STRONG
+_STRONG_THRESHOLD_USD = 50_000_000  # ≥$50M → STRONG
 _MODERATE_THRESHOLD_USD = 10_000_000  # ≥$10M → MODERATE
 # < $10M → WEAK
 
@@ -544,22 +553,24 @@ def scan(config: ScannerConfig) -> ScanResult:
         snippet = event.get("snippet", "")
         source_url = event.get("source_url", "")
 
-        signals.append(Signal(
-            signal_type="funding_event",
-            company_name=company,
-            signal_strength=_score(amount_usd),
-            source_url=source_url,
-            raw_data={
-                "amount_usd": amount_usd,
-                "stage": stage,
-                "snippet": snippet,
-            },
-            metadata={
-                "source_type": "funding_manual_seed",
-                "funding_stage": stage,
-                "amount_usd": amount_usd,
-            },
-        ))
+        signals.append(
+            Signal(
+                signal_type="funding_event",
+                company_name=company,
+                signal_strength=_score(amount_usd),
+                source_url=source_url,
+                raw_data={
+                    "amount_usd": amount_usd,
+                    "stage": stage,
+                    "snippet": snippet,
+                },
+                metadata={
+                    "source_type": "funding_manual_seed",
+                    "funding_stage": stage,
+                    "amount_usd": amount_usd,
+                },
+            )
+        )
 
     logger.info("Funding seed scanner: %d signals loaded from %s", len(signals), seed_file)
 

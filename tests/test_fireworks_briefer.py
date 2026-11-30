@@ -20,7 +20,6 @@ import pytest
 from scripts.marops.fireworks_briefer import generate_brief
 from scripts.marops.models import MarOpsCampaignConfig
 
-
 # ---------------------------------------------------------------------------
 # Test fixtures
 # ---------------------------------------------------------------------------
@@ -246,10 +245,10 @@ class TestCLIBackendFlag:
     """Test that the CLI --backend flag works."""
 
     def test_cli_accepts_fireworks_backend(self) -> None:
-        from scripts.marops.cli import run
-
         # Just verify the function signature accepts backend
         import inspect
+
+        from scripts.marops.cli import run
 
         sig = inspect.signature(run)
         assert "backend" in sig.parameters

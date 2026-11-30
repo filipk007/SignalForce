@@ -10,8 +10,9 @@ from __future__ import annotations
 
 import asyncio
 import logging
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from typing import Annotated
 
 from fastapi import APIRouter, BackgroundTasks, Depends, Form, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
@@ -38,7 +39,7 @@ STALE_PENDING_AFTER = timedelta(minutes=15)
 
 
 def _utcnow() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 def _state(sources: int, metadata: dict | None, now: datetime) -> str:
@@ -64,7 +65,7 @@ def _state(sources: int, metadata: dict | None, now: datetime) -> str:
     except (KeyError, TypeError, ValueError):
         return "stale"
     if at.tzinfo is None:
-        at = at.replace(tzinfo=timezone.utc)
+        at = at.replace(tzinfo=UTC)
     return "stale" if now - at > STALE_PENDING_AFTER else "pending"
 
 
@@ -73,7 +74,9 @@ def _needs_requeue(row: dict[str, object]) -> bool:
     return row["state"] not in ("sources", "pending")
 
 
-def _record_outcome(tenant_id: int, domains: list[str], outcome: str | None, session: Session) -> None:
+def _record_outcome(
+    tenant_id: int, domains: list[str], outcome: str | None, session: Session
+) -> None:
     """Write {"outcome", "at"} for each domain. outcome=None derives it from active sources.
 
     Assigns a NEW dict so SQLAlchemy sees the change on the JSON column, and
@@ -87,9 +90,9 @@ def _record_outcome(tenant_id: int, domains: list[str], outcome: str | None, ses
         value = outcome
         if value is None:
             active = session.scalar(
-                select(func.count()).select_from(AccountSource).where(
-                    AccountSource.account_id == account.id, AccountSource.active.is_(True)
-                )
+                select(func.count())
+                .select_from(AccountSource)
+                .where(AccountSource.account_id == account.id, AccountSource.active.is_(True))
             )
             value = "resolved" if active else "no_sources"
         account.account_metadata = {
@@ -119,7 +122,9 @@ def _rows(tenant_id: int, session: Session) -> list[dict[str, object]]:
     return rows
 
 
-def _page(request: Request, invite: InviteIdentity, error: str = "", status: int = 200) -> HTMLResponse:
+def _page(
+    request: Request, invite: InviteIdentity, error: str = "", status: int = 200
+) -> HTMLResponse:
     rows: list[dict[str, object]] = []
     if invite.tenant_id is not None:
         with get_session() as session:
@@ -127,7 +132,12 @@ def _page(request: Request, invite: InviteIdentity, error: str = "", status: int
     return templates.TemplateResponse(
         request,
         "watchlist.html",
-        {"rows": rows, "error": error, "has_tenant": invite.tenant_id is not None, "max": MAX_WATCHLIST},
+        {
+            "rows": rows,
+            "error": error,
+            "has_tenant": invite.tenant_id is not None,
+            "max": MAX_WATCHLIST,
+        },
         status_code=status,
     )
 
@@ -163,7 +173,9 @@ def _refused(domains: list[str]) -> list[str]:
 
 
 @router.get("/watchlist", response_class=HTMLResponse)
-def watchlist(request: Request, invite: InviteIdentity = Depends(require_invite)) -> HTMLResponse:
+def watchlist(
+    request: Request, invite: Annotated[InviteIdentity, Depends(require_invite)]
+) -> HTMLResponse:
     return _page(request, invite)
 
 
@@ -171,8 +183,8 @@ def watchlist(request: Request, invite: InviteIdentity = Depends(require_invite)
 def add_domains(
     request: Request,
     background: BackgroundTasks,
+    invite: Annotated[InviteIdentity, Depends(require_invite)],
     domains: str = Form(""),
-    invite: InviteIdentity = Depends(require_invite),
 ) -> HTMLResponse | RedirectResponse:
     if invite.tenant_id is None:
         return _page(request, invite, "Your invite has no workspace yet.", 403)
