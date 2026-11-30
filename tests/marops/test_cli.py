@@ -127,7 +127,8 @@ def test_run_api_timeout(tmp_path):
         patch(
             "scripts.marops.briefer.generate_brief",
             side_effect=anthropic.APITimeoutError(request=MagicMock()),
-        ),pytest.raises(SystemExit) as exc_info
+        ),
+        pytest.raises(SystemExit) as exc_info,
     ):
         cli.run("meridian")
     assert exc_info.value.code == 1

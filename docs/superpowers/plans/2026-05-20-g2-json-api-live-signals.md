@@ -375,12 +375,28 @@ _STAR_RATINGS = [1, 2, 3]
 _MAX_PAGES = 3  # Cap pages per vendor/rating to stay polite
 
 _STRONG_KEYWORDS = {
-    "migration", "replacing", "switching", "evaluating", "replacement",
-    "alternative", "alternatives", "migrating", "moved off",
+    "migration",
+    "replacing",
+    "switching",
+    "evaluating",
+    "replacement",
+    "alternative",
+    "alternatives",
+    "migrating",
+    "moved off",
 }
 _MODERATE_KEYWORDS = {
-    "expensive", "complex", "slow", "frustrating", "difficult",
-    "overhead", "bloated", "ceiling", "too much", "painful", "clunky",
+    "expensive",
+    "complex",
+    "slow",
+    "frustrating",
+    "difficult",
+    "overhead",
+    "bloated",
+    "ceiling",
+    "too much",
+    "painful",
+    "clunky",
 }
 
 _HEADERS = {
@@ -396,12 +412,19 @@ _HEADERS = {
 }
 
 # Regex: extract "at CompanyName" from reviewer title text
-_AT_COMPANY_RE = re.compile(
-    r"\bat\s+([A-Z][A-Za-z0-9][A-Za-z0-9&.,\- ]{0,50}?)(?:\s*[|,·•\n]|$)"
-)
+_AT_COMPANY_RE = re.compile(r"\bat\s+([A-Z][A-Za-z0-9][A-Za-z0-9&.,\- ]{0,50}?)(?:\s*[|,·•\n]|$)")
 _NON_COMPANIES = {
-    "g2", "g2.com", "the time", "the company", "a startup", "my company",
-    "a team", "our team", "a large", "a small", "work",
+    "g2",
+    "g2.com",
+    "the time",
+    "the company",
+    "a startup",
+    "my company",
+    "a team",
+    "our team",
+    "a large",
+    "a small",
+    "work",
 }
 
 
@@ -540,8 +563,11 @@ class G2AuthenticatedScanner:
             if self._debug:
                 logger.info(
                     "G2 JSON page %d/%d for %s ★%d — %d reviews",
-                    page, data.get("meta", {}).get("total_pages", "?"),
-                    vendor["display"], stars, len(reviews),
+                    page,
+                    data.get("meta", {}).get("total_pages", "?"),
+                    vendor["display"],
+                    stars,
+                    len(reviews),
                 )
 
             if not reviews:
@@ -628,9 +654,12 @@ def scan(config: ScannerConfig) -> ScanResult:
 
 if __name__ == "__main__":
     import argparse
+
     logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
     parser = argparse.ArgumentParser(description="G2 authenticated review scanner (JSON API)")
-    parser.add_argument("--diagnose", action="store_true", help="Print cookie state and API health check")
+    parser.add_argument(
+        "--diagnose", action="store_true", help="Print cookie state and API health check"
+    )
     parser.add_argument("--debug", action="store_true", help="Log page counts during scan")
     parser.add_argument("--lookback-days", type=int, default=30)
     args = parser.parse_args()
@@ -646,7 +675,7 @@ if __name__ == "__main__":
             vendor = s.raw_data.get("vendor", "?")
             print(f"  [{s.signal_strength.value}] {s.company_name} — {vendor} ★{stars}")
             if s.raw_data.get("snippet"):
-                print(f"    \"{s.raw_data['snippet'][:120]}\"")
+                print(f'    "{s.raw_data["snippet"][:120]}"')
         if result.errors:
             print(f"\nErrors ({len(result.errors)}):")
             for e in result.errors:

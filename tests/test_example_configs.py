@@ -17,9 +17,13 @@ VERTICALS = sorted(p.parent.name for p in EXAMPLES_DIR.glob("*/config.yaml"))
 
 
 def test_expected_verticals_are_present() -> None:
-    assert {"cybersecurity", "data-infra", "devtools", "rl-infrastructure", "inference-infra"} <= set(
-        VERTICALS
-    )
+    assert {
+        "cybersecurity",
+        "data-infra",
+        "devtools",
+        "rl-infrastructure",
+        "inference-infra",
+    } <= set(VERTICALS)
 
 
 @pytest.mark.parametrize("vertical", VERTICALS)

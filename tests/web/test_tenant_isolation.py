@@ -17,7 +17,10 @@ def two_tenants(patched_sessions):
             tenant_id = ensure_tenant(slug, slug, session)
             ensure_account(tenant_id, f"{slug}-corp.example", session)
         session.commit()
-        codes = {slug: create_invite(session, label=slug, tenant_slug=slug) for slug in ("alpha", "bravo")}
+        codes = {
+            slug: create_invite(session, label=slug, tenant_slug=slug)
+            for slug in ("alpha", "bravo")
+        }
         session.commit()
     for slug, code in codes.items():
         client = TestClient(create_app())
@@ -72,7 +75,9 @@ def env_tenant(patched_sessions, monkeypatch):
     with patched_sessions() as session:
         tenant_id = ensure_tenant("agentmail", "agentmail", session)
         ensure_account(tenant_id, "agentmail-secret.example", session)
-        session.add(ScanRun(tenant_id=tenant_id, status="completed", sources_probed=int(RUN_MARKER)))
+        session.add(
+            ScanRun(tenant_id=tenant_id, status="completed", sources_probed=int(RUN_MARKER))
+        )
         session.commit()
 
     def login(is_owner: bool) -> TestClient:

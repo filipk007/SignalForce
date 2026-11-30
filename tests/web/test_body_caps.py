@@ -71,7 +71,9 @@ def test_oversize_watchlist_post_is_a_413_when_logged_in(logged_in):
 
 
 def test_multipart_oversize_login_is_a_413(anon):
-    response = anon.post("/login", files={"code": ("big.bin", b"x" * ONE_MIB, "application/octet-stream")})
+    response = anon.post(
+        "/login", files={"code": ("big.bin", b"x" * ONE_MIB, "application/octet-stream")}
+    )
     assert response.status_code == 413
 
 

@@ -21,8 +21,20 @@ def test_normalizes_common_inputs(raw, expected):
 
 @pytest.mark.parametrize(
     "raw",
-    ["", "   ", "localhost", "10.0.0.1", "2130706433", "-bad.com", "bad-.com",
-     "exa mple.com", "a..com", "http://", "foo_bar.com", "x" * 64 + ".com"],
+    [
+        "",
+        "   ",
+        "localhost",
+        "10.0.0.1",
+        "2130706433",
+        "-bad.com",
+        "bad-.com",
+        "exa mple.com",
+        "a..com",
+        "http://",
+        "foo_bar.com",
+        "x" * 64 + ".com",
+    ],
 )
 def test_rejects_non_domains(raw):
     with pytest.raises(InvalidDomain):
@@ -31,7 +43,10 @@ def test_rejects_non_domains(raw):
 
 def test_parse_splits_on_whitespace_commas_and_newlines_and_dedupes_in_order():
     assert parse_domain_list("a.com, b.com\nA.com  c.com;d.com", limit=25) == [
-        "a.com", "b.com", "c.com", "d.com",
+        "a.com",
+        "b.com",
+        "c.com",
+        "d.com",
     ]
 
 

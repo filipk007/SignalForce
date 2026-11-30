@@ -83,6 +83,7 @@ This is the building block that the intent scorer (Task 1.2) uses.
 ```python
 # tests/unit/test_recency.py
 """Tests for recency decay functions."""
+
 from __future__ import annotations
 
 from datetime import datetime, timedelta, UTC
@@ -155,9 +156,7 @@ class TestApplyRecencyWeight:
     def test_fresh_signal_full_strength(self):
         """Recent signal retains full strength."""
         now = datetime.now(UTC)
-        result = apply_recency_weight(
-            signal_strength=2, signal_time=now, now=now, half_life_days=5
-        )
+        result = apply_recency_weight(signal_strength=2, signal_time=now, now=now, half_life_days=5)
         assert result == pytest.approx(2.0)
 
 
@@ -205,6 +204,7 @@ Different signal types decay at different rates:
 - Funding events: 21-day half-life (post-funding windows last months)
 - HF model uploads: 7-day half-life (model publishing is moderately time-sensitive)
 """
+
 from __future__ import annotations
 
 import math
@@ -308,6 +308,7 @@ The intent scorer also applies recency decay from Task 1.1, so a GitHub commit f
 ```python
 # tests/conftest.py (shared test helpers)
 """Shared test fixtures and factory functions."""
+
 from __future__ import annotations
 
 from datetime import datetime, timedelta, UTC
@@ -343,6 +344,7 @@ Then update `tests/unit/test_signal_stacker.py` to import from `tests.conftest` 
 ```python
 # tests/unit/test_intent_scorer.py
 """Tests for intent-weighted scoring engine."""
+
 from __future__ import annotations
 
 from datetime import datetime, timedelta, UTC
@@ -468,6 +470,7 @@ Intent scoring applies:
 
 This replaces the equal-weight model in signal_stacker.py.
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -480,11 +483,11 @@ from scripts.recency import SignalHalfLife, apply_recency_weight
 # Intent weights by signal type.
 # Higher weight = stronger buying intent indicator.
 INTENT_WEIGHTS: dict[SignalType, float] = {
-    SignalType.ARXIV_PAPER: 3.0,        # Dedicated research resources → high intent
-    SignalType.GITHUB_RL_REPO: 2.5,     # Active engineering → high intent
+    SignalType.ARXIV_PAPER: 3.0,  # Dedicated research resources → high intent
+    SignalType.GITHUB_RL_REPO: 2.5,  # Active engineering → high intent
     SignalType.HUGGINGFACE_MODEL: 2.5,  # Using RL for training → high intent
-    SignalType.JOB_POSTING: 2.0,        # Budget allocated → medium-high intent
-    SignalType.FUNDING_EVENT: 1.5,      # Budget available but less RL-specific
+    SignalType.JOB_POSTING: 2.0,  # Budget allocated → medium-high intent
+    SignalType.FUNDING_EVENT: 1.5,  # Budget available but less RL-specific
 }
 
 # Map signal types to their decay half-lives.
@@ -715,7 +718,9 @@ class TestIntentScoringIntegration:
         legacy_profiles = legacy_stacker.stack_signals([scan_result])
 
         # Scores should differ because weighting is different
-        assert intent_profiles[0].composite_signal_score != legacy_profiles[0].composite_signal_score
+        assert (
+            intent_profiles[0].composite_signal_score != legacy_profiles[0].composite_signal_score
+        )
 
     def test_legacy_mode_matches_original_behavior(self):
         """Legacy mode produces same scores as before the upgrade."""
@@ -975,6 +980,7 @@ class OutreachChannel(str, Enum):
 
 class SequenceStep(BaseModel):
     """A single step in a multi-channel outreach sequence."""
+
     model_config = ConfigDict(frozen=True)
 
     day: int
@@ -989,6 +995,7 @@ class SequenceStep(BaseModel):
 ```python
 # tests/unit/test_multi_channel_sequencer.py
 """Tests for multi-channel sequencing logic."""
+
 from __future__ import annotations
 
 from scripts.models import OutreachChannel, SignalType
@@ -1122,6 +1129,7 @@ git commit -m "feat: add multi-channel-writer skill for coordinated email + Link
 ```python
 # tests/unit/test_meeting_models.py
 """Tests for post-meeting data models."""
+
 from __future__ import annotations
 
 from datetime import datetime, UTC
@@ -1180,6 +1188,7 @@ class TestMeetingOutcome:
 ```python
 class MeetingOutcome(BaseModel):
     """Structured output from a discovery/demo meeting."""
+
     model_config = ConfigDict(frozen=True)
 
     id: str = Field(default_factory=lambda: str(uuid4()))
@@ -1317,8 +1326,13 @@ class TestLinkedInActivityScanner:
     def test_scan_from_data_returns_scan_result(self):
         """Scanner should process activity data into signals."""
         data = [
-            {"name": "John Smith", "company": "Acme AI", "activity_type": "posted",
-             "topic": "reinforcement learning", "timestamp": "2026-03-17T10:00:00Z"},
+            {
+                "name": "John Smith",
+                "company": "Acme AI",
+                "activity_type": "posted",
+                "topic": "reinforcement learning",
+                "timestamp": "2026-03-17T10:00:00Z",
+            },
         ]
         scanner = LinkedInActivityScanner()
         result = scanner.scan_from_data(data)
@@ -1328,8 +1342,13 @@ class TestLinkedInActivityScanner:
     def test_filters_non_rl_activity(self):
         """Activity not related to RL/ML should be filtered."""
         data = [
-            {"name": "Jane Doe", "company": "FoodCo", "activity_type": "posted",
-             "topic": "cooking recipes", "timestamp": "2026-03-17T10:00:00Z"},
+            {
+                "name": "Jane Doe",
+                "company": "FoodCo",
+                "activity_type": "posted",
+                "topic": "cooking recipes",
+                "timestamp": "2026-03-17T10:00:00Z",
+            },
         ]
         scanner = LinkedInActivityScanner()
         result = scanner.scan_from_data(data)
@@ -1338,8 +1357,13 @@ class TestLinkedInActivityScanner:
     def test_48_hour_filter(self):
         """Activity older than 48 hours should be excluded by default."""
         data = [
-            {"name": "John Smith", "company": "Acme AI", "activity_type": "posted",
-             "topic": "reinforcement learning", "timestamp": "2026-03-14T10:00:00Z"},
+            {
+                "name": "John Smith",
+                "company": "Acme AI",
+                "activity_type": "posted",
+                "topic": "reinforcement learning",
+                "timestamp": "2026-03-14T10:00:00Z",
+            },
         ]
         scanner = LinkedInActivityScanner()
         result = scanner.scan_from_data(data)
@@ -1348,8 +1372,13 @@ class TestLinkedInActivityScanner:
     def test_posted_about_rl_is_strong(self):
         """Posting about RL topics = STRONG signal."""
         data = [
-            {"name": "Jane Doe", "company": "DeepRL Inc", "activity_type": "posted",
-             "topic": "reinforcement learning environments", "timestamp": "2026-03-17T10:00:00Z"},
+            {
+                "name": "Jane Doe",
+                "company": "DeepRL Inc",
+                "activity_type": "posted",
+                "topic": "reinforcement learning environments",
+                "timestamp": "2026-03-17T10:00:00Z",
+            },
         ]
         scanner = LinkedInActivityScanner()
         result = scanner.scan_from_data(data)
@@ -1358,8 +1387,13 @@ class TestLinkedInActivityScanner:
     def test_engaged_with_competitor_is_moderate(self):
         """Commenting on competitor content = MODERATE signal."""
         data = [
-            {"name": "Bob Lee", "company": "RoboML", "activity_type": "commented",
-             "topic": "RL environment platform comparison", "timestamp": "2026-03-17T10:00:00Z"},
+            {
+                "name": "Bob Lee",
+                "company": "RoboML",
+                "activity_type": "commented",
+                "topic": "RL environment platform comparison",
+                "timestamp": "2026-03-17T10:00:00Z",
+            },
         ]
         scanner = LinkedInActivityScanner()
         result = scanner.scan_from_data(data)
@@ -1368,8 +1402,13 @@ class TestLinkedInActivityScanner:
     def test_basic_activity_is_weak(self):
         """Just being active with ML context = WEAK signal."""
         data = [
-            {"name": "Alice Wang", "company": "MLCorp", "activity_type": "liked",
-             "topic": "machine learning infrastructure", "timestamp": "2026-03-17T10:00:00Z"},
+            {
+                "name": "Alice Wang",
+                "company": "MLCorp",
+                "activity_type": "liked",
+                "topic": "machine learning infrastructure",
+                "timestamp": "2026-03-17T10:00:00Z",
+            },
         ]
         scanner = LinkedInActivityScanner()
         result = scanner.scan_from_data(data)
@@ -1378,10 +1417,20 @@ class TestLinkedInActivityScanner:
     def test_groups_by_company(self):
         """Multiple people from same company → one signal."""
         data = [
-            {"name": "Person A", "company": "SameCo", "activity_type": "posted",
-             "topic": "reinforcement learning", "timestamp": "2026-03-17T10:00:00Z"},
-            {"name": "Person B", "company": "SameCo", "activity_type": "liked",
-             "topic": "RL training", "timestamp": "2026-03-17T11:00:00Z"},
+            {
+                "name": "Person A",
+                "company": "SameCo",
+                "activity_type": "posted",
+                "topic": "reinforcement learning",
+                "timestamp": "2026-03-17T10:00:00Z",
+            },
+            {
+                "name": "Person B",
+                "company": "SameCo",
+                "activity_type": "liked",
+                "topic": "RL training",
+                "timestamp": "2026-03-17T11:00:00Z",
+            },
         ]
         scanner = LinkedInActivityScanner()
         result = scanner.scan_from_data(data)
@@ -1391,8 +1440,13 @@ class TestLinkedInActivityScanner:
     def test_metadata_includes_activity_details(self):
         """Signal metadata should include activity types and topics."""
         data = [
-            {"name": "John Smith", "company": "Acme AI", "activity_type": "posted",
-             "topic": "reinforcement learning", "timestamp": "2026-03-17T10:00:00Z"},
+            {
+                "name": "John Smith",
+                "company": "Acme AI",
+                "activity_type": "posted",
+                "topic": "reinforcement learning",
+                "timestamp": "2026-03-17T10:00:00Z",
+            },
         ]
         scanner = LinkedInActivityScanner()
         result = scanner.scan_from_data(data)

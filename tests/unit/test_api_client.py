@@ -154,7 +154,8 @@ def test_403_rate_limit_reset_is_epoch_not_duration():
 
     with (
         patch("requests.Session.request", side_effect=[resp_403, resp_200]),
-        patch("time.time", return_value=fixed_now),patch("time.sleep") as mock_sleep
+        patch("time.time", return_value=fixed_now),
+        patch("time.sleep") as mock_sleep,
     ):
         result = client.get("/v1/resource")
 
@@ -179,7 +180,8 @@ def test_403_rate_limit_reset_in_the_past_sleeps_minimum_one_second():
 
     with (
         patch("requests.Session.request", side_effect=[resp_403, resp_200]),
-        patch("time.time", return_value=fixed_now),patch("time.sleep") as mock_sleep
+        patch("time.time", return_value=fixed_now),
+        patch("time.sleep") as mock_sleep,
     ):
         client.get("/v1/resource")
 

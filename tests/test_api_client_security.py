@@ -98,7 +98,8 @@ class TestSerpAPIKeyLeaksInLogs:
 
         with (
             caplog.at_level(logging.WARNING, logger="scripts.api_client"),
-            patch("requests.Session.request", side_effect=[resp_429, resp_200]),patch("time.sleep")
+            patch("requests.Session.request", side_effect=[resp_429, resp_200]),
+            patch("time.sleep"),
         ):
             client.search_jobs("ML ops", num_results=5)
 
@@ -506,7 +507,8 @@ class TestAuthHeadersNotLogged:
 
         with (
             caplog.at_level(logging.WARNING, logger="scripts.api_client"),
-            patch("requests.Session.request", side_effect=[resp_429, ok_resp]),patch("time.sleep")
+            patch("requests.Session.request", side_effect=[resp_429, ok_resp]),
+            patch("time.sleep"),
         ):
             client.get("/paper/search", params={"query": "RL"})
 

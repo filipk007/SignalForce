@@ -320,7 +320,10 @@ async def test_an_endless_homepage_is_aborted_and_treated_as_unreachable(monkeyp
     monkeypatch.setattr(resolver, "_MAX_BYTES", 100_000)
     stream = _Endless()
     report = await _resolve(
-        {"/robots.txt": httpx.Response(200, text=ROBOTS_ALLOW_ALL), "/": httpx.Response(200, stream=stream)}
+        {
+            "/robots.txt": httpx.Response(200, text=ROBOTS_ALLOW_ALL),
+            "/": httpx.Response(200, stream=stream),
+        }
     )
     assert report.homepage_reachable is False
     assert stream.pulled <= 100_000 // 4096 + 1

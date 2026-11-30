@@ -38,7 +38,11 @@ def _client(patched_sessions, slug):
 
 def test_adding_domains_stores_accounts_and_starts_resolution(patched_sessions, resolved):
     client = _client(patched_sessions, "alpha")
-    response = client.post("/watchlist", data={"domains": "stripe.com\nhttps://www.vercel.com/jobs"}, follow_redirects=False)
+    response = client.post(
+        "/watchlist",
+        data={"domains": "stripe.com\nhttps://www.vercel.com/jobs"},
+        follow_redirects=False,
+    )
     assert response.status_code == 303
     with patched_sessions() as session:
         assert {a.domain for a in session.scalars(select(Account))} == {"stripe.com", "vercel.com"}
@@ -64,7 +68,10 @@ def test_garbage_input_is_a_422_that_names_the_entries(patched_sessions, resolve
 def test_the_cap_applies_to_existing_plus_new(patched_sessions, resolved):
     client = _client(patched_sessions, "alpha")
     first = " ".join(f"d{i}.example.com" for i in range(20))
-    assert client.post("/watchlist", data={"domains": first}, follow_redirects=False).status_code == 303
+    assert (
+        client.post("/watchlist", data={"domains": first}, follow_redirects=False).status_code
+        == 303
+    )
     more = " ".join(f"e{i}.example.com" for i in range(6))
     assert client.post("/watchlist", data={"domains": more}).status_code == 422
     with patched_sessions() as session:
@@ -129,10 +136,14 @@ class FakeResolution:
                 select(Account).where(Account.tenant_id == tenant_id, Account.domain.in_(domains))
             ):
                 if account.domain in self.with_sources:
-                    session.add(AccountSource(
-                        tenant_id=tenant_id, account_id=account.id,
-                        source_type="careers", url=f"https://{account.domain}/careers",
-                    ))
+                    session.add(
+                        AccountSource(
+                            tenant_id=tenant_id,
+                            account_id=account.id,
+                            source_type="careers",
+                            url=f"https://{account.domain}/careers",
+                        )
+                    )
             session.commit()
 
 
@@ -149,7 +160,8 @@ def _metadata(patched_sessions, domain, slug="alpha"):
 
     with patched_sessions() as session:
         account = session.scalars(
-            select(Account).join(Tenant, Tenant.id == Account.tenant_id)
+            select(Account)
+            .join(Tenant, Tenant.id == Account.tenant_id)
             .where(Account.domain == domain, Tenant.slug == slug)
         ).one()
         return dict(account.account_metadata or {})
@@ -169,7 +181,7 @@ def _resolution(outcome, minutes_ago=0):
 
 def _cell(html, domain):
     start = html.index(f"<td>{domain}</td>")
-    return html[start:html.index("</tr>", start)]
+    return html[start : html.index("</tr>", start)]
 
 
 def test_background_success_with_sources_records_resolved(patched_sessions, fake):
@@ -185,7 +197,9 @@ def test_background_success_with_sources_records_resolved(patched_sessions, fake
 def test_background_success_with_no_sources_records_no_sources(patched_sessions, fake):
     client = _client(patched_sessions, "alpha")
     client.post("/watchlist", data={"domains": "jsonly.example.com"}, follow_redirects=False)
-    assert _metadata(patched_sessions, "jsonly.example.com")["resolution"]["outcome"] == "no_sources"
+    assert (
+        _metadata(patched_sessions, "jsonly.example.com")["resolution"]["outcome"] == "no_sources"
+    )
     assert NO_SOURCES_TEXT in _cell(client.get("/watchlist").text, "jsonly.example.com")
 
 
@@ -258,17 +272,25 @@ def test_re_adding_a_domain_with_active_sources_does_not_re_queue(patched_sessio
 def test_re_queued_domains_do_not_count_twice_against_the_cap(patched_sessions, fake):
     client = _client(patched_sessions, "alpha")
     full = " ".join(f"d{i}.example.com" for i in range(routes_watchlist.MAX_WATCHLIST))
-    assert client.post("/watchlist", data={"domains": full}, follow_redirects=False).status_code == 303
+    assert (
+        client.post("/watchlist", data={"domains": full}, follow_redirects=False).status_code == 303
+    )
     fake.calls.clear()
-    response = client.post("/watchlist", data={"domains": "d0.example.com d1.example.com"}, follow_redirects=False)
+    response = client.post(
+        "/watchlist", data={"domains": "d0.example.com d1.example.com"}, follow_redirects=False
+    )
     assert response.status_code == 303
     assert fake.calls == [["d0.example.com", "d1.example.com"]]
 
 
-def test_re_queued_domains_are_set_pending_and_keep_other_metadata(patched_sessions, fake, monkeypatch):
+def test_re_queued_domains_are_set_pending_and_keep_other_metadata(
+    patched_sessions, fake, monkeypatch
+):
     client = _client(patched_sessions, "alpha")
     client.post("/watchlist", data={"domains": "stripe.com"}, follow_redirects=False)
-    _set_metadata(patched_sessions, "stripe.com", {"resolution": _resolution("failed"), "note": "keep"})
+    _set_metadata(
+        patched_sessions, "stripe.com", {"resolution": _resolution("failed"), "note": "keep"}
+    )
     monkeypatch.setattr(routes_watchlist, "_resolve_in_background", lambda tenant_id, domains: None)
     client.post("/watchlist", data={"domains": "stripe.com"}, follow_redirects=False)
     metadata = _metadata(patched_sessions, "stripe.com")
@@ -278,7 +300,9 @@ def test_re_queued_domains_are_set_pending_and_keep_other_metadata(patched_sessi
 def test_outcome_update_preserves_other_metadata_keys(patched_sessions, fake):
     client = _client(patched_sessions, "alpha")
     client.post("/watchlist", data={"domains": "stripe.com"}, follow_redirects=False)
-    _set_metadata(patched_sessions, "stripe.com", {"resolution": _resolution("failed"), "note": "keep"})
+    _set_metadata(
+        patched_sessions, "stripe.com", {"resolution": _resolution("failed"), "note": "keep"}
+    )
     client.post("/watchlist", data={"domains": "stripe.com"}, follow_redirects=False)
     metadata = _metadata(patched_sessions, "stripe.com")
     assert metadata["note"] == "keep" and metadata["resolution"]["outcome"] == "no_sources"
@@ -304,12 +328,20 @@ def test_re_queue_is_tenant_scoped(patched_sessions, fake):
     alpha.post("/watchlist", data={"domains": "shared.example.com"}, follow_redirects=False)
     fake.fail = True
     bravo.post("/watchlist", data={"domains": "shared.example.com"}, follow_redirects=False)
-    assert _metadata(patched_sessions, "shared.example.com", "alpha")["resolution"]["outcome"] == "no_sources"
-    assert _metadata(patched_sessions, "shared.example.com", "bravo")["resolution"]["outcome"] == "failed"
+    assert (
+        _metadata(patched_sessions, "shared.example.com", "alpha")["resolution"]["outcome"]
+        == "no_sources"
+    )
+    assert (
+        _metadata(patched_sessions, "shared.example.com", "bravo")["resolution"]["outcome"]
+        == "failed"
+    )
     assert FAILED_TEXT not in alpha.get("/watchlist").text
 
 
-def test_a_concurrent_add_of_the_same_domain_is_treated_as_already_added(patched_sessions, fake, monkeypatch):
+def test_a_concurrent_add_of_the_same_domain_is_treated_as_already_added(
+    patched_sessions, fake, monkeypatch
+):
     from sqlalchemy.exc import IntegrityError
 
     from scripts.registry.store import ensure_account as real_ensure_account
@@ -326,7 +358,9 @@ def test_a_concurrent_add_of_the_same_domain_is_treated_as_already_added(patched
 
     monkeypatch.setattr(routes_watchlist, "ensure_account", racing_ensure_account)
     client = _client(patched_sessions, "alpha")
-    response = client.post("/watchlist", data={"domains": "stripe.com vercel.com"}, follow_redirects=False)
+    response = client.post(
+        "/watchlist", data={"domains": "stripe.com vercel.com"}, follow_redirects=False
+    )
     assert response.status_code == 303
     assert raced == ["stripe.com"]
     assert fake.calls == [["vercel.com"]]

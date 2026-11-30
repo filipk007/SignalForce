@@ -74,7 +74,9 @@ def _needs_requeue(row: dict[str, object]) -> bool:
     return row["state"] not in ("sources", "pending")
 
 
-def _record_outcome(tenant_id: int, domains: list[str], outcome: str | None, session: Session) -> None:
+def _record_outcome(
+    tenant_id: int, domains: list[str], outcome: str | None, session: Session
+) -> None:
     """Write {"outcome", "at"} for each domain. outcome=None derives it from active sources.
 
     Assigns a NEW dict so SQLAlchemy sees the change on the JSON column, and
@@ -88,9 +90,9 @@ def _record_outcome(tenant_id: int, domains: list[str], outcome: str | None, ses
         value = outcome
         if value is None:
             active = session.scalar(
-                select(func.count()).select_from(AccountSource).where(
-                    AccountSource.account_id == account.id, AccountSource.active.is_(True)
-                )
+                select(func.count())
+                .select_from(AccountSource)
+                .where(AccountSource.account_id == account.id, AccountSource.active.is_(True))
             )
             value = "resolved" if active else "no_sources"
         account.account_metadata = {
@@ -120,7 +122,9 @@ def _rows(tenant_id: int, session: Session) -> list[dict[str, object]]:
     return rows
 
 
-def _page(request: Request, invite: InviteIdentity, error: str = "", status: int = 200) -> HTMLResponse:
+def _page(
+    request: Request, invite: InviteIdentity, error: str = "", status: int = 200
+) -> HTMLResponse:
     rows: list[dict[str, object]] = []
     if invite.tenant_id is not None:
         with get_session() as session:
@@ -128,7 +132,12 @@ def _page(request: Request, invite: InviteIdentity, error: str = "", status: int
     return templates.TemplateResponse(
         request,
         "watchlist.html",
-        {"rows": rows, "error": error, "has_tenant": invite.tenant_id is not None, "max": MAX_WATCHLIST},
+        {
+            "rows": rows,
+            "error": error,
+            "has_tenant": invite.tenant_id is not None,
+            "max": MAX_WATCHLIST,
+        },
         status_code=status,
     )
 
@@ -164,7 +173,9 @@ def _refused(domains: list[str]) -> list[str]:
 
 
 @router.get("/watchlist", response_class=HTMLResponse)
-def watchlist(request: Request, invite: Annotated[InviteIdentity, Depends(require_invite)]) -> HTMLResponse:
+def watchlist(
+    request: Request, invite: Annotated[InviteIdentity, Depends(require_invite)]
+) -> HTMLResponse:
     return _page(request, invite)
 
 

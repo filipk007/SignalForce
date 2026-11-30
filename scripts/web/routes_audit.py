@@ -95,7 +95,9 @@ def _run_guarded(uploads: dict[str, bytes], config_bytes: bytes | None) -> str:
 
 
 @router.get("/audit", response_class=HTMLResponse)
-def audit_form(request: Request, invite: Annotated[InviteIdentity, Depends(require_invite)]) -> HTMLResponse:
+def audit_form(
+    request: Request, invite: Annotated[InviteIdentity, Depends(require_invite)]
+) -> HTMLResponse:
     return _form(request)
 
 
@@ -113,8 +115,12 @@ async def run_audit_page(
     try:
         uploads = await _collect(
             {
-                "accounts": accounts, "signals": signals, "outcomes": outcomes,
-                "engagements": engagements, "holdout_lag": holdout_lag, "config": config,
+                "accounts": accounts,
+                "signals": signals,
+                "outcomes": outcomes,
+                "engagements": engagements,
+                "holdout_lag": holdout_lag,
+                "config": config,
             }
         )
         config_bytes = uploads.pop("config", None)
@@ -126,7 +132,9 @@ async def run_audit_page(
     except AuditError as exc:
         return _form(request, str(exc), 422)
     except Exception as exc:  # noqa: BLE001 -- log the type only: messages can contain row data
-        logger.error("audit failed", extra={"invite_id": invite.id, "error_type": type(exc).__name__})
+        logger.error(
+            "audit failed", extra={"invite_id": invite.id, "error_type": type(exc).__name__}
+        )
         return _form(request, "Something went wrong running the audit. Nothing was stored.", 500)
     logger.info(
         "audit run", extra={"invite_id": invite.id, "bytes": sum(len(b) for b in uploads.values())}
@@ -166,7 +174,9 @@ def _export_for_tenant(tenant_id: int) -> tuple[dict[str, bytes], int, bytes]:
 
 
 @router.get("/audit/from-watchlist", response_class=HTMLResponse)
-def bridge_form(request: Request, invite: Annotated[InviteIdentity, Depends(require_invite)]) -> HTMLResponse:
+def bridge_form(
+    request: Request, invite: Annotated[InviteIdentity, Depends(require_invite)]
+) -> HTMLResponse:
     return templates.TemplateResponse(request, "audit_watchlist.html", {"error": ""})
 
 
@@ -186,11 +196,14 @@ async def run_bridge(
         return failure("Your invite has no workspace yet.", 403)
     try:
         uploads = await _collect({"outcomes": outcomes, "engagements": engagements})
-        files, signal_rows, config_bytes = await run_in_threadpool(_export_for_tenant, invite.tenant_id)
+        files, signal_rows, config_bytes = await run_in_threadpool(
+            _export_for_tenant, invite.tenant_id
+        )
         if signal_rows == 0:
             return failure(
                 "No signals yet: your watchlist has not produced any signal events. "
-                "Check back after the daily scan has seen a change.", 422,
+                "Check back after the daily scan has seen a change.",
+                422,
             )
         html = await run_in_threadpool(_run_guarded, {**files, **uploads}, config_bytes)
     except UploadRejected as exc:
@@ -200,6 +213,8 @@ async def run_bridge(
     except AuditError as exc:
         return failure(str(exc), 422)
     except Exception as exc:  # noqa: BLE001 -- log the type only
-        logger.error("bridge audit failed", extra={"invite_id": invite.id, "error_type": type(exc).__name__})
+        logger.error(
+            "bridge audit failed", extra={"invite_id": invite.id, "error_type": type(exc).__name__}
+        )
         return failure("Something went wrong running the audit. Nothing was stored.", 500)
     return HTMLResponse(html, headers=REPORT_HEADERS)

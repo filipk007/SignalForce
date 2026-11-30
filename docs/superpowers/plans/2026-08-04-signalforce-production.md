@@ -384,20 +384,29 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from scripts.storage.models import Base, Tenant, Account, AccountSource
 
+
 @pytest.fixture
 def session():
     engine = create_engine("sqlite:///:memory:")
     Base.metadata.create_all(engine)
     yield sessionmaker(bind=engine)()
 
+
 def test_account_source_unique_per_type(session):
     t = Tenant(slug="agentmail", name="AgentMail")
     a = Account(tenant=t, domain="acme.com", name="Acme")
-    session.add_all([t, a, AccountSource(tenant=t, account=a,
-                                         source_type="careers",
-                                         url="https://acme.com/careers")])
+    session.add_all(
+        [
+            t,
+            a,
+            AccountSource(
+                tenant=t, account=a, source_type="careers", url="https://acme.com/careers"
+            ),
+        ]
+    )
     session.commit()
     assert session.query(AccountSource).one().url == "https://acme.com/careers"
+
 
 def test_tenant_slug_is_unique(session):
     session.add(Tenant(slug="dup", name="A"))
@@ -417,11 +426,21 @@ Expected: FAIL — `ModuleNotFoundError: scripts.storage`
 ```python
 # scripts/storage/models.py
 """SQLAlchemy ORM for SignalForce. Every table carries tenant_id."""
+
 from __future__ import annotations
 
 from datetime import datetime, timezone
-from sqlalchemy import (Boolean, DateTime, Float, ForeignKey, Index, Integer,
-                        String, Text, UniqueConstraint)
+from sqlalchemy import (
+    Boolean,
+    DateTime,
+    Float,
+    ForeignKey,
+    Index,
+    Integer,
+    String,
+    Text,
+    UniqueConstraint,
+)
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 from sqlalchemy.types import JSON
@@ -463,6 +482,7 @@ class Account(Base):
 
 class AccountSource(Base):
     """The URL registry. Resolved once, reused forever."""
+
     __tablename__ = "account_sources"
     __table_args__ = (
         UniqueConstraint("account_id", "source_type"),
@@ -490,6 +510,7 @@ Continue with `Probe`, `SignalEvent`, `Score`, `ScanRun` following the schema se
 ```python
 # scripts/storage/session.py
 """Engine and session factory. DATABASE_URL from env."""
+
 from __future__ import annotations
 
 import os
@@ -577,6 +598,7 @@ git commit -m "feat: postgres storage layer with multi-tenant schema"
 from fastapi.testclient import TestClient
 from scripts.web.app import create_app
 
+
 def test_healthz_reports_ok():
     client = TestClient(create_app())
     resp = client.get("/healthz")
@@ -593,6 +615,7 @@ Run: `pytest tests/web/test_health.py -v` → FAIL, no module `scripts.web.app`
 ```python
 # scripts/web/app.py
 """FastAPI application factory."""
+
 from __future__ import annotations
 
 from fastapi import FastAPI
@@ -760,6 +783,7 @@ git commit -m "chore: docker, fly deploy, and CI"
 import pytest, httpx
 from scripts.registry.resolver import resolve_sources, CAREERS_PATHS
 
+
 @pytest.mark.asyncio
 async def test_resolves_careers_from_common_path():
     def handler(request: httpx.Request) -> httpx.Response:
@@ -773,11 +797,10 @@ async def test_resolves_careers_from_common_path():
     careers = [r for r in results if r.source_type == "careers"]
     assert careers and careers[0].url == "https://acme.com/careers"
 
+
 @pytest.mark.asyncio
 async def test_returns_empty_when_nothing_resolves():
-    async with httpx.AsyncClient(
-        transport=httpx.MockTransport(lambda r: httpx.Response(404))
-    ) as c:
+    async with httpx.AsyncClient(transport=httpx.MockTransport(lambda r: httpx.Response(404))) as c:
         assert await resolve_sources("nothing.example", c) == []
 ```
 
@@ -795,6 +818,7 @@ Runs ONCE per account. The whole cost model depends on never repeating this.
 Sajwal (Rippling, 25:37): "we never do a Google search for the website. We go
 to the website... knowing exactly where to go find the signal."
 """
+
 from __future__ import annotations
 
 import asyncio
@@ -840,9 +864,7 @@ async def resolve_sources(domain: str, client: httpx.AsyncClient) -> list[Resolv
         hit = next((u for u in found if u), None)
         if hit:
             resolved.append(
-                ResolvedSource(
-                    source_type=source_type, url=hit, method="heuristic", confidence=0.8
-                )
+                ResolvedSource(source_type=source_type, url=hit, method="heuristic", confidence=0.8)
             )
         else:
             logger.info("No %s source resolved for %s", source_type, domain)
@@ -893,20 +915,24 @@ This is the task that decides whether the watch layer works at all. Raw HTML cha
 # tests/watch/test_normalize.py
 from scripts.watch.normalize import normalize_html, content_hash
 
+
 def test_ignores_scripts_and_styles():
     a = "<html><body><h1>Jobs</h1><script>var t=1</script></body></html>"
     b = "<html><body><h1>Jobs</h1><script>var t=2</script></body></html>"
     assert content_hash(a) == content_hash(b)
+
 
 def test_ignores_whitespace_differences():
     a = "<div>  Senior   Engineer </div>"
     b = "<div>Senior Engineer</div>"
     assert content_hash(a) == content_hash(b)
 
+
 def test_ignores_csrf_and_nonce_attributes():
     a = '<form csrf-token="abc123"><input name="q"></form>'
     b = '<form csrf-token="xyz789"><input name="q"></form>'
     assert content_hash(a) == content_hash(b)
+
 
 def test_detects_real_content_change():
     a = "<div><h2>Senior Engineer</h2></div>"
@@ -926,6 +952,7 @@ Without this, every fetch looks changed (CSRF tokens, build hashes, timestamps)
 and the verify layer runs on 100% of sources instead of ~5-15%, which destroys
 the entire cost argument for the two-tier design.
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -1005,6 +1032,7 @@ Sajwal 25:00 described Rippling's throughput: "maintain very good concurrency li
 import pytest, httpx
 from scripts.watch.fetcher import fetch_all, SourceRef
 
+
 @pytest.mark.asyncio
 async def test_fetches_and_hashes_all_sources():
     def handler(request):
@@ -1017,6 +1045,7 @@ async def test_fetches_and_hashes_all_sources():
     assert len(results) == 5
     assert all(r.content_hash and r.status_code == 200 for r in results)
 
+
 @pytest.mark.asyncio
 async def test_records_error_without_failing_the_batch():
     def handler(request):
@@ -1024,8 +1053,10 @@ async def test_records_error_without_failing_the_batch():
             raise httpx.ConnectError("boom")
         return httpx.Response(200, text="<div>ok</div>")
 
-    refs = [SourceRef(source_id=1, url="https://ok.com/c"),
-            SourceRef(source_id=2, url="https://bad.com/c")]
+    refs = [
+        SourceRef(source_id=1, url="https://ok.com/c"),
+        SourceRef(source_id=2, url="https://bad.com/c"),
+    ]
     async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as c:
         results = await fetch_all(refs, client=c, concurrency=2)
 
@@ -1033,10 +1064,12 @@ async def test_records_error_without_failing_the_batch():
     assert by_id[1].content_hash is not None
     assert by_id[2].error is not None and by_id[2].content_hash is None
 
+
 @pytest.mark.asyncio
 async def test_respects_per_host_concurrency():
     """20 sources on ONE host must not run 20-wide."""
     import asyncio
+
     inflight = 0
     peak = 0
 
@@ -1069,6 +1102,7 @@ Two limits, for two different reasons:
 The second one matters more: a banned host produces empty results that are
 indistinguishable from a genuinely quiet account unless source health catches it.
 """
+
 from __future__ import annotations
 
 import asyncio
@@ -1125,15 +1159,29 @@ async def _fetch_one(
     size = len(body.encode("utf-8", errors="ignore"))
 
     if resp.status_code != 200:
-        return ProbeResult(source_id=ref.source_id, status_code=resp.status_code,
-                           latency_ms=elapsed, bytes=size,
-                           error=f"HTTP {resp.status_code}")
+        return ProbeResult(
+            source_id=ref.source_id,
+            status_code=resp.status_code,
+            latency_ms=elapsed,
+            bytes=size,
+            error=f"HTTP {resp.status_code}",
+        )
     if size > _MAX_BYTES:
-        return ProbeResult(source_id=ref.source_id, status_code=200, latency_ms=elapsed,
-                           bytes=size, error="body too large")
+        return ProbeResult(
+            source_id=ref.source_id,
+            status_code=200,
+            latency_ms=elapsed,
+            bytes=size,
+            error="body too large",
+        )
 
-    return ProbeResult(source_id=ref.source_id, content_hash=content_hash(body),
-                       status_code=200, latency_ms=elapsed, bytes=size)
+    return ProbeResult(
+        source_id=ref.source_id,
+        content_hash=content_hash(body),
+        status_code=200,
+        latency_ms=elapsed,
+        bytes=size,
+    )
 
 
 async def fetch_all(
@@ -1144,12 +1192,8 @@ async def fetch_all(
 ) -> list[ProbeResult]:
     """Fetch every source. Never raises — failures come back as ProbeResult.error."""
     gate = asyncio.Semaphore(concurrency)
-    host_gates: dict[str, asyncio.Semaphore] = defaultdict(
-        lambda: asyncio.Semaphore(per_host)
-    )
-    return list(
-        await asyncio.gather(*(_fetch_one(client, s, gate, host_gates) for s in sources))
-    )
+    host_gates: dict[str, asyncio.Semaphore] = defaultdict(lambda: asyncio.Semaphore(per_host))
+    return list(await asyncio.gather(*(_fetch_one(client, s, gate, host_gates) for s in sources)))
 ```
 
 - [ ] **Step 4: Run tests, confirm pass** → `pytest tests/watch/ -v`
@@ -1159,6 +1203,7 @@ async def fetch_all(
 ```python
 # scripts/watch/runner.py
 """One watch pass: load due sources → fetch → persist probes → return changes."""
+
 from __future__ import annotations
 
 import logging
@@ -1178,8 +1223,7 @@ _MAX_CONSECUTIVE_FAILURES = 5
 async def run_watch_pass(tenant_id: int, concurrency: int = 100) -> int:
     """Probe all active sources. Returns the scan_run id."""
     with get_session() as session:
-        run = ScanRun(tenant_id=tenant_id, started_at=datetime.now(timezone.utc),
-                      status="running")
+        run = ScanRun(tenant_id=tenant_id, started_at=datetime.now(timezone.utc), status="running")
         session.add(run)
         session.flush()
         run_id = run.id
@@ -1204,11 +1248,20 @@ async def run_watch_pass(tenant_id: int, concurrency: int = 100) -> int:
             src = session.get(AccountSource, r.source_id)
             is_change = bool(r.content_hash and r.content_hash != src.last_hash)
 
-            session.add(Probe(tenant_id=tenant_id, account_source_id=r.source_id,
-                              scan_run_id=run_id, fetched_at=now,
-                              content_hash=r.content_hash, changed=is_change,
-                              status_code=r.status_code, latency_ms=r.latency_ms,
-                              bytes=r.bytes, error=r.error))
+            session.add(
+                Probe(
+                    tenant_id=tenant_id,
+                    account_source_id=r.source_id,
+                    scan_run_id=run_id,
+                    fetched_at=now,
+                    content_hash=r.content_hash,
+                    changed=is_change,
+                    status_code=r.status_code,
+                    latency_ms=r.latency_ms,
+                    bytes=r.bytes,
+                    error=r.error,
+                )
+            )
 
             src.last_fetched_at = now
             if r.error:
@@ -1218,8 +1271,12 @@ async def run_watch_pass(tenant_id: int, concurrency: int = 100) -> int:
                     # a silently deactivated source is exactly the failure we
                     # are trying to make visible, so log loudly.
                     src.active = False
-                    logger.error("Deactivating source %s after %d failures: %s",
-                                 src.url, src.consecutive_failures, r.error)
+                    logger.error(
+                        "Deactivating source %s after %d failures: %s",
+                        src.url,
+                        src.consecutive_failures,
+                        r.error,
+                    )
             else:
                 src.consecutive_failures = 0
                 if is_change:
@@ -1274,17 +1331,23 @@ Not every change deserves an LLM call. A careers page that changed at 2am with 4
 # tests/verify/test_gate.py
 from scripts.verify.gate import select_for_verification, ChangeRef, VerifyBudget
 
+
 def test_respects_max_calls_budget():
-    changes = [ChangeRef(source_id=i, source_type="careers", account_score=50.0)
-               for i in range(100)]
+    changes = [
+        ChangeRef(source_id=i, source_type="careers", account_score=50.0) for i in range(100)
+    ]
     selected = select_for_verification(changes, VerifyBudget(max_calls=10))
     assert len(selected) == 10
 
+
 def test_prioritizes_higher_scoring_accounts():
-    changes = [ChangeRef(source_id=1, source_type="careers", account_score=10.0),
-               ChangeRef(source_id=2, source_type="careers", account_score=90.0)]
+    changes = [
+        ChangeRef(source_id=1, source_type="careers", account_score=10.0),
+        ChangeRef(source_id=2, source_type="careers", account_score=90.0),
+    ]
     selected = select_for_verification(changes, VerifyBudget(max_calls=1))
     assert selected[0].source_id == 2
+
 
 def test_empty_budget_selects_nothing():
     changes = [ChangeRef(source_id=1, source_type="careers", account_score=99.0)]
@@ -1302,13 +1365,13 @@ def test_empty_budget_selects_nothing():
 Budget is a hard cap, not a target. Sorting by account score means when the
 budget binds, it binds on accounts you care least about.
 """
+
 from __future__ import annotations
 
 from pydantic import BaseModel, ConfigDict
 
 # Sources ranked by how often a change is a real signal vs. cosmetic churn.
-_SOURCE_PRIORITY = {"careers": 1.0, "changelog": 0.9, "pricing": 0.7, "docs": 0.5,
-                    "blog": 0.3}
+_SOURCE_PRIORITY = {"careers": 1.0, "changelog": 0.9, "pricing": 0.7, "docs": 0.5, "blog": 0.3}
 
 
 class ChangeRef(BaseModel):
@@ -1324,9 +1387,7 @@ class VerifyBudget(BaseModel):
     max_cost_usd: float = 5.0
 
 
-def select_for_verification(
-    changes: list[ChangeRef], budget: VerifyBudget
-) -> list[ChangeRef]:
+def select_for_verification(changes: list[ChangeRef], budget: VerifyBudget) -> list[ChangeRef]:
     """Rank by (source priority × account score), take up to budget."""
     ranked = sorted(
         changes,
@@ -1359,10 +1420,16 @@ Detects repos importing an agent framework **and** an email library — teams bu
 from unittest.mock import patch
 from scripts.scanners.agent_email_scanner import scan, AGENT_FRAMEWORKS, EMAIL_LIBS
 
+
 def _repo(name, org="acme"):
-    return {"full_name": f"{org}/{name}", "html_url": f"https://github.com/{org}/{name}",
-            "owner": {"login": org, "type": "Organization"},
-            "pushed_at": "2026-08-01T00:00:00Z", "stargazers_count": 12}
+    return {
+        "full_name": f"{org}/{name}",
+        "html_url": f"https://github.com/{org}/{name}",
+        "owner": {"login": org, "type": "Organization"},
+        "pushed_at": "2026-08-01T00:00:00Z",
+        "stargazers_count": 12,
+    }
+
 
 @patch("scripts.scanners.agent_email_scanner._search_code")
 def test_emits_signal_when_repo_has_both(mock_search, scanner_config):
@@ -1372,6 +1439,7 @@ def test_emits_signal_when_repo_has_both(mock_search, scanner_config):
     result = scan(scanner_config)
     assert any(s.signal_type == "agent_email_repo" for s in result.signals_found)
 
+
 @patch("scripts.scanners.agent_email_scanner._search_code")
 def test_no_signal_when_only_agent_framework(mock_search, scanner_config):
     mock_search.side_effect = lambda q, _: (
@@ -1380,9 +1448,11 @@ def test_no_signal_when_only_agent_framework(mock_search, scanner_config):
     result = scan(scanner_config)
     assert result.signals_found == []
 
+
 @patch("scripts.scanners.agent_email_scanner._search_code")
 def test_skips_personal_accounts(mock_search, scanner_config):
-    personal = _repo("bot"); personal["owner"]["type"] = "User"
+    personal = _repo("bot")
+    personal["owner"]["type"] = "User"
     mock_search.return_value = [personal]
     result = scan(scanner_config)
     assert result.signals_found == []
@@ -1404,6 +1474,7 @@ Intersection, not union: an agent framework alone means "building agents"
 (weak). An email library alone means "sends email" (meaningless). Both in one
 repo, first seen recently, means "building an agent that emails" (strong).
 """
+
 from __future__ import annotations
 
 import logging
@@ -1416,10 +1487,25 @@ from scripts.models import ScanResult, Signal, SignalStrength
 
 logger = logging.getLogger(__name__)
 
-AGENT_FRAMEWORKS = ("openai-agents", "langgraph", "crewai", "mastra", "agno",
-                    "autogen", "llama_index.agent", "pydantic_ai")
-EMAIL_LIBS = ("resend", "sendgrid", "nodemailer", "smtplib", "postmark",
-              "mailgun", "ses.send_email")
+AGENT_FRAMEWORKS = (
+    "openai-agents",
+    "langgraph",
+    "crewai",
+    "mastra",
+    "agno",
+    "autogen",
+    "llama_index.agent",
+    "pydantic_ai",
+)
+EMAIL_LIBS = (
+    "resend",
+    "sendgrid",
+    "nodemailer",
+    "smtplib",
+    "postmark",
+    "mailgun",
+    "ses.send_email",
+)
 
 _MAX_PER_QUERY = 100
 
@@ -1427,8 +1513,10 @@ _MAX_PER_QUERY = 100
 def _client() -> BaseAPIClient:
     return BaseAPIClient(
         base_url="https://api.github.com",
-        auth_headers={"Authorization": f"Bearer {get_github_token()}",
-                      "Accept": "application/vnd.github+json"},
+        auth_headers={
+            "Authorization": f"Bearer {get_github_token()}",
+            "Accept": "application/vnd.github+json",
+        },
     )
 
 
@@ -1490,8 +1578,9 @@ def scan(config: ScannerConfig) -> ScanResult:
             )
         )
 
-    logger.info("agent_email_scanner: %d signals from %d agent repos",
-                len(signals), len(agent_repos))
+    logger.info(
+        "agent_email_scanner: %d signals from %d agent repos", len(signals), len(agent_repos)
+    )
     return ScanResult(scanner_name="agent_email_scanner", signals_found=signals)
 
 
@@ -1530,21 +1619,24 @@ Sami (Rippling, 13:42): *"design for updates and not rebuilds... the difference 
 # tests/verify/test_differ.py
 from scripts.verify.differ import diff_facts
 
+
 def test_detects_added_job():
     prev = {"jobs": [{"title": "Engineer"}]}
     curr = {"jobs": [{"title": "Engineer"}, {"title": "AI Agent Engineer"}]}
     changes = diff_facts(prev, curr)
-    assert any(c.kind == "added" and c.value["title"] == "AI Agent Engineer"
-               for c in changes)
+    assert any(c.kind == "added" and c.value["title"] == "AI Agent Engineer" for c in changes)
+
 
 def test_detects_removed_job():
     prev = {"jobs": [{"title": "Engineer"}, {"title": "Designer"}]}
     curr = {"jobs": [{"title": "Engineer"}]}
     assert any(c.kind == "removed" for c in diff_facts(prev, curr))
 
+
 def test_no_changes_when_identical():
     facts = {"jobs": [{"title": "Engineer"}]}
     assert diff_facts(facts, facts) == []
+
 
 def test_treats_empty_previous_as_all_added():
     curr = {"jobs": [{"title": "Engineer"}]}
@@ -1563,6 +1655,7 @@ def test_treats_empty_previous_as_all_added():
 The DIFF is the signal. Storing snapshots and re-deriving diffs at query time
 means every consumer reimplements the comparison and they drift apart.
 """
+
 from __future__ import annotations
 
 import json
@@ -1632,13 +1725,15 @@ def diff_facts(previous: dict, current: dict) -> list[FactChange]:
 # tests/measure/test_holdout.py
 from scripts.measure.holdout import select_holdout
 
+
 def test_holdout_is_deterministic_for_a_seed():
     accounts = list(range(1, 201))
-    assert select_holdout(accounts, size=20, seed=42) == \
-           select_holdout(accounts, size=20, seed=42)
+    assert select_holdout(accounts, size=20, seed=42) == select_holdout(accounts, size=20, seed=42)
+
 
 def test_holdout_size_is_respected():
     assert len(select_holdout(list(range(1, 201)), size=20, seed=1)) == 20
+
 
 def test_holdout_caps_at_population_size():
     assert len(select_holdout([1, 2, 3], size=20, seed=1)) == 3
@@ -1658,6 +1753,7 @@ Without it, a dead scanner and a quiet market look identical.
 Deterministic seeding matters: the holdout must be stable across runs, or you
 are measuring a different population every month and the trend is meaningless.
 """
+
 from __future__ import annotations
 
 import logging
@@ -1698,27 +1794,35 @@ from scripts.measure.lag import compute_recall, DetectedChange
 
 NOW = datetime(2026, 8, 1, tzinfo=timezone.utc)
 
+
 def test_perfect_recall_when_watch_caught_everything():
     deep = [DetectedChange(account_id=1, source_type="careers", detected_at=NOW)]
-    watch = [DetectedChange(account_id=1, source_type="careers",
-                            detected_at=NOW - timedelta(hours=6))]
+    watch = [
+        DetectedChange(account_id=1, source_type="careers", detected_at=NOW - timedelta(hours=6))
+    ]
     report = compute_recall(deep, watch)
     assert report.recall == 1.0
     assert report.missed_count == 0
 
+
 def test_missed_change_lowers_recall():
-    deep = [DetectedChange(account_id=1, source_type="careers", detected_at=NOW),
-            DetectedChange(account_id=2, source_type="careers", detected_at=NOW)]
+    deep = [
+        DetectedChange(account_id=1, source_type="careers", detected_at=NOW),
+        DetectedChange(account_id=2, source_type="careers", detected_at=NOW),
+    ]
     watch = [DetectedChange(account_id=1, source_type="careers", detected_at=NOW)]
     report = compute_recall(deep, watch)
     assert report.recall == 0.5
     assert report.missed_count == 1
 
+
 def test_lag_is_positive_when_watch_was_faster():
     deep = [DetectedChange(account_id=1, source_type="careers", detected_at=NOW)]
-    watch = [DetectedChange(account_id=1, source_type="careers",
-                            detected_at=NOW - timedelta(hours=12))]
+    watch = [
+        DetectedChange(account_id=1, source_type="careers", detected_at=NOW - timedelta(hours=12))
+    ]
     assert compute_recall(deep, watch).p50_lag_hours == 12.0
+
 
 def test_no_deep_changes_yields_undefined_recall_not_crash():
     report = compute_recall([], [])
@@ -1741,6 +1845,7 @@ Deep scan is ground truth by construction: it ignores hashes and re-extracts
 everything, so anything it finds is real. Anything it finds that the watch layer
 did not is a MISS, and misses are the number that actually matters.
 """
+
 from __future__ import annotations
 
 from datetime import datetime
@@ -1833,18 +1938,27 @@ Sami (Rippling, 17:07): *"you can't really tell real quiet from a broken scanner
 from scripts.measure.health import detect_anomaly, SourceHealth
 from datetime import date
 
+
 def _h(rate, day=1):
-    return SourceHealth(source_type="careers", run_date=date(2026, 8, day),
-                        fetch_success_rate=1.0, parse_success_rate=1.0,
-                        zero_result_rate=rate, sample_size=100)
+    return SourceHealth(
+        source_type="careers",
+        run_date=date(2026, 8, day),
+        fetch_success_rate=1.0,
+        parse_success_rate=1.0,
+        zero_result_rate=rate,
+        sample_size=100,
+    )
+
 
 def test_flags_zero_result_spike():
     trailing = [_h(0.12, d) for d in range(1, 15)]
     assert detect_anomaly(_h(1.0, 15), trailing) is not None
 
+
 def test_no_alert_for_normal_variation():
     trailing = [_h(0.10 + (i % 3) * 0.01, i + 1) for i in range(14)]
     assert detect_anomaly(_h(0.12, 15), trailing) is None
+
 
 def test_no_alert_without_enough_history():
     assert detect_anomaly(_h(1.0, 5), [_h(0.1, 1), _h(0.1, 2)]) is None
@@ -1866,6 +1980,7 @@ Three rates, because there are three distinct failure modes:
 The third is the dangerous one. A site redesign silently zeroes your results and
 nothing errors. Only the trend catches it.
 """
+
 from __future__ import annotations
 
 import statistics
@@ -1897,9 +2012,7 @@ class Anomaly(BaseModel):
     message: str
 
 
-def detect_anomaly(
-    current: SourceHealth, trailing: list[SourceHealth]
-) -> Anomaly | None:
+def detect_anomaly(current: SourceHealth, trailing: list[SourceHealth]) -> Anomaly | None:
     """Flag a zero-result-rate spike beyond 3σ of the trailing baseline."""
     if len(trailing) < _MIN_HISTORY:
         return None
@@ -1911,12 +2024,16 @@ def detect_anomaly(
     # A flat baseline that suddenly moves is still an anomaly; guard div-by-zero.
     if stdev == 0.0:
         if current.zero_result_rate > mean + 0.25:
-            return Anomaly(source_type=current.source_type, metric="zero_result_rate",
-                           current=current.zero_result_rate, baseline_mean=mean,
-                           sigma=float("inf"),
-                           message=f"{current.source_type}: zero-result rate "
-                                   f"{current.zero_result_rate:.0%} vs flat baseline "
-                                   f"{mean:.0%} — likely parser breakage")
+            return Anomaly(
+                source_type=current.source_type,
+                metric="zero_result_rate",
+                current=current.zero_result_rate,
+                baseline_mean=mean,
+                sigma=float("inf"),
+                message=f"{current.source_type}: zero-result rate "
+                f"{current.zero_result_rate:.0%} vs flat baseline "
+                f"{mean:.0%} — likely parser breakage",
+            )
         return None
 
     sigma = (current.zero_result_rate - mean) / stdev
@@ -1924,11 +2041,16 @@ def detect_anomaly(
         return None
 
     return Anomaly(
-        source_type=current.source_type, metric="zero_result_rate",
-        current=current.zero_result_rate, baseline_mean=mean, sigma=sigma,
-        message=(f"{current.source_type}: zero-result rate "
-                 f"{current.zero_result_rate:.0%} is {sigma:.1f}σ above "
-                 f"{mean:.0%} baseline — likely parser breakage, not quiet market"),
+        source_type=current.source_type,
+        metric="zero_result_rate",
+        current=current.zero_result_rate,
+        baseline_mean=mean,
+        sigma=sigma,
+        message=(
+            f"{current.source_type}: zero-result rate "
+            f"{current.zero_result_rate:.0%} is {sigma:.1f}σ above "
+            f"{mean:.0%} baseline — likely parser breakage, not quiet market"
+        ),
     )
 ```
 
@@ -2002,7 +2124,7 @@ def test_prunes_changed_probes_past_180_days(session, tenant, seeded_health):
 def test_never_prunes_a_day_with_no_source_health_rollup(session, tenant):
     """THE safety property. No aggregate means the row is the only record."""
     _probe(session, tenant, fetched_at=NOW - timedelta(days=45), changed=False)
-    report = rollup_and_prune(tenant.id, session, now=NOW)   # no seeded_health fixture
+    report = rollup_and_prune(tenant.id, session, now=NOW)  # no seeded_health fixture
     assert report.unchanged_pruned == 0
     assert report.skipped_days_missing_rollup == 1
 
@@ -2078,33 +2200,43 @@ from scripts.scoring.engine import score_account, SignalInput, zero_out
 
 NOW = datetime(2026, 8, 1, tzinfo=timezone.utc)
 
+
 def _sig(kind, days_ago, weight=1.0):
-    return SignalInput(signal_type=kind, detected_at=NOW - timedelta(days=days_ago),
-                       base_weight=weight, is_icp=False)
+    return SignalInput(
+        signal_type=kind,
+        detected_at=NOW - timedelta(days=days_ago),
+        base_weight=weight,
+        is_icp=False,
+    )
+
 
 def test_recent_signal_outscores_old_signal():
     recent = score_account([_sig("hiring", 1)], now=NOW)
     old = score_account([_sig("hiring", 60)], now=NOW)
     assert recent.score > old.score
 
+
 def test_breadth_beats_a_single_strong_signal():
     """Sami's stated philosophy: three weak converging > one flashy."""
     three_weak = score_account(
-        [_sig("hiring", 3, 0.4), _sig("funding", 5, 0.4), _sig("stack", 4, 0.4)],
-        now=NOW)
+        [_sig("hiring", 3, 0.4), _sig("funding", 5, 0.4), _sig("stack", 4, 0.4)], now=NOW
+    )
     one_strong = score_account([_sig("hiring", 3, 1.0)], now=NOW)
     assert three_weak.score > one_strong.score
+
 
 def test_trace_records_every_contribution():
     result = score_account([_sig("hiring", 1), _sig("funding", 2)], now=NOW)
     assert len(result.trace["components"]) == 2
     assert all("decayed_weight" in c for c in result.trace["components"])
 
+
 def test_zero_out_isolates_a_signals_contribution():
     signals = [_sig("hiring", 1), _sig("funding", 2)]
     full = score_account(signals, now=NOW)
     without = zero_out(signals, "hiring", now=NOW)
     assert without.score < full.score
+
 
 def test_empty_signals_score_zero():
     assert score_account([], now=NOW).score == 0.0
@@ -2125,6 +2257,7 @@ which signal one by one and see which one was actually doing the work."
 Deterministic, not learned, on purpose: when a rep says "this account was
 terrible," you need to explain WHY it scored 87, not shrug at a model.
 """
+
 from __future__ import annotations
 
 import math
@@ -2151,8 +2284,9 @@ class ScoreResult(BaseModel):
     trace: dict
 
 
-def recency_decay(detected_at: datetime, now: datetime,
-                  half_life_days: float = HALF_LIFE_DAYS) -> float:
+def recency_decay(
+    detected_at: datetime, now: datetime, half_life_days: float = HALF_LIFE_DAYS
+) -> float:
     """Exponential decay. A 48h-old signal is worth far more than a 6-week-old one."""
     age_days = max((now - detected_at).total_seconds() / 86400.0, 0.0)
     return math.pow(0.5, age_days / half_life_days)
@@ -2163,26 +2297,31 @@ def score_account(signals: list[SignalInput], now: datetime) -> ScoreResult:
     components: list[dict] = []
     for sig in signals:
         decay = recency_decay(sig.detected_at, now)
-        components.append({
-            "signal_type": sig.signal_type,
-            "base_weight": sig.base_weight,
-            "age_days": round((now - sig.detected_at).total_seconds() / 86400.0, 2),
-            "decay": round(decay, 4),
-            "decayed_weight": round(sig.base_weight * decay, 4),
-            "is_icp": sig.is_icp,
-        })
+        components.append(
+            {
+                "signal_type": sig.signal_type,
+                "base_weight": sig.base_weight,
+                "age_days": round((now - sig.detected_at).total_seconds() / 86400.0, 2),
+                "decay": round(decay, 4),
+                "decayed_weight": round(sig.base_weight * decay, 4),
+                "is_icp": sig.is_icp,
+            }
+        )
 
-    score = _combine(components)   # ◀── YOUR CONTRIBUTION
+    score = _combine(components)  # ◀── YOUR CONTRIBUTION
     return ScoreResult(
         score=round(score, 2),
-        trace={"components": components, "half_life_days": HALF_LIFE_DAYS,
-               "icp_weight": ICP_WEIGHT, "intent_weight": INTENT_WEIGHT,
-               "computed_at": now.isoformat()},
+        trace={
+            "components": components,
+            "half_life_days": HALF_LIFE_DAYS,
+            "icp_weight": ICP_WEIGHT,
+            "intent_weight": INTENT_WEIGHT,
+            "computed_at": now.isoformat(),
+        },
     )
 
 
-def zero_out(signals: list[SignalInput], signal_type: str,
-             now: datetime) -> ScoreResult:
+def zero_out(signals: list[SignalInput], signal_type: str, now: datetime) -> ScoreResult:
     """Rescore with one signal type removed. Isolates its real contribution."""
     return score_account([s for s in signals if s.signal_type != signal_type], now=now)
 ```
@@ -2208,30 +2347,38 @@ from scripts.scoring.audiences import evaluate, AccountFacts
 
 NOW = datetime(2026, 8, 1, tzinfo=timezone.utc)
 
+
 def _facts(**kw):
-    return AccountFacts(account_id=1, signals=kw.get("signals", []),
-                        score=kw.get("score", 0.0))
+    return AccountFacts(account_id=1, signals=kw.get("signals", []), score=kw.get("score", 0.0))
+
 
 def test_and_requires_both_predicates():
     pred = {"and": [{"has_signal": "hiring"}, {"has_signal": "funding"}]}
     assert evaluate(pred, _facts(signals=["hiring", "funding"])) is True
     assert evaluate(pred, _facts(signals=["hiring"])) is False
 
+
 def test_or_requires_either():
     pred = {"or": [{"has_signal": "hiring"}, {"has_signal": "funding"}]}
     assert evaluate(pred, _facts(signals=["funding"])) is True
 
+
 def test_not_inverts():
     assert evaluate({"not": {"has_signal": "hiring"}}, _facts(signals=[])) is True
+
 
 def test_min_score_gate():
     assert evaluate({"min_score": 70}, _facts(score=85.0)) is True
     assert evaluate({"min_score": 70}, _facts(score=50.0)) is False
 
+
 def test_nested_composition():
-    pred = {"and": [{"or": [{"has_signal": "hiring"},
-                            {"has_signal": "agent_email_repo"}]},
-                    {"min_score": 60}]}
+    pred = {
+        "and": [
+            {"or": [{"has_signal": "hiring"}, {"has_signal": "agent_email_repo"}]},
+            {"min_score": 60},
+        ]
+    }
     assert evaluate(pred, _facts(signals=["agent_email_repo"], score=75.0)) is True
 ```
 
@@ -2250,6 +2397,7 @@ A recursive JSON predicate rather than a fixed score threshold, because the
 useful query is "hiring field marketers AND raised in 30d" — a shape no single
 scalar can express.
 """
+
 from __future__ import annotations
 
 from pydantic import BaseModel, ConfigDict
@@ -2303,10 +2451,12 @@ Four pages, Jinja2 + HTMX, no build step:
 from fastapi.testclient import TestClient
 from scripts.web.app import create_app
 
+
 def test_dashboard_renders(seeded_db):
     resp = TestClient(create_app()).get("/dashboard")
     assert resp.status_code == 200
     assert "Accounts" in resp.text
+
 
 def test_health_page_shows_recall(seeded_db):
     resp = TestClient(create_app()).get("/dashboard/health")
@@ -2351,17 +2501,21 @@ from unittest.mock import patch
 from scripts.outreach.agentmail import AgentMailClient
 from scripts.api_client import APIError
 
+
 @patch.object(AgentMailClient, "post")
 def test_create_inbox_returns_id(mock_post):
     mock_post.return_value = {"inbox_id": "ib_123", "address": "a@x.agentmail.to"}
     assert AgentMailClient(api_key="k").create_inbox("outbound").inbox_id == "ib_123"
 
+
 @patch.object(AgentMailClient, "post")
 def test_send_returns_thread_id(mock_post):
     mock_post.return_value = {"thread_id": "th_9", "message_id": "msg_1"}
     sent = AgentMailClient(api_key="k").send(
-        inbox_id="ib_123", to="p@acme.com", subject="s", text="b")
+        inbox_id="ib_123", to="p@acme.com", subject="s", text="b"
+    )
     assert sent.thread_id == "th_9"
+
 
 @patch.object(AgentMailClient, "post")
 def test_api_errors_propagate(mock_post):
@@ -2381,6 +2535,7 @@ def test_api_errors_propagate(mock_post):
 Subclasses BaseAPIClient so 429/5xx backoff behaviour is shared with every other
 integration rather than reimplemented per-vendor.
 """
+
 from __future__ import annotations
 
 import logging
@@ -2425,8 +2580,10 @@ class AgentMailClient(BaseAPIClient):
         return Inbox(inbox_id=data["inbox_id"], address=data["address"])
 
     def send(self, inbox_id: str, to: str, subject: str, text: str) -> SentMessage:
-        data = self.post(f"/inboxes/{inbox_id}/messages/send",
-                         json_data={"to": [to], "subject": subject, "text": text})
+        data = self.post(
+            f"/inboxes/{inbox_id}/messages/send",
+            json_data={"to": [to], "subject": subject, "text": text},
+        )
         return SentMessage(thread_id=data["thread_id"], message_id=data["message_id"])
 
     def get_thread(self, inbox_id: str, thread_id: str) -> dict:
@@ -2452,19 +2609,26 @@ Reply data closes the loop Sajwal pushed on: *"how would you know the signal wor
 from fastapi.testclient import TestClient
 from scripts.web.app import create_app
 
+
 def test_reply_webhook_records_reply(seeded_outreach):
     client = TestClient(create_app())
-    resp = client.post("/webhooks/agentmail",
-                       json={"event": "message.received",
-                             "thread_id": seeded_outreach.agentmail_thread_id,
-                             "text": "sure, let's talk"})
+    resp = client.post(
+        "/webhooks/agentmail",
+        json={
+            "event": "message.received",
+            "thread_id": seeded_outreach.agentmail_thread_id,
+            "text": "sure, let's talk",
+        },
+    )
     assert resp.status_code == 200
+
 
 def test_unknown_thread_is_ignored_not_errored():
     client = TestClient(create_app())
-    resp = client.post("/webhooks/agentmail",
-                       json={"event": "message.received", "thread_id": "th_nope",
-                             "text": "hi"})
+    resp = client.post(
+        "/webhooks/agentmail",
+        json={"event": "message.received", "thread_id": "th_nope", "text": "hi"},
+    )
     assert resp.status_code == 200  # webhooks must never 500 — senders retry forever
 ```
 

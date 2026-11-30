@@ -42,7 +42,9 @@ def revoke_invite(session: Session, label: str) -> int:
 
 def _list(session: Session) -> list[str]:
     rows = session.execute(
-        select(Invite, Tenant.slug).outerjoin(Tenant, Tenant.id == Invite.tenant_id).order_by(Invite.id)
+        select(Invite, Tenant.slug)
+        .outerjoin(Tenant, Tenant.id == Invite.tenant_id)
+        .order_by(Invite.id)
     ).all()
     return [
         f"{i.id}\t{i.label}\ttenant={slug or '-'}\towner={i.is_owner}\t"

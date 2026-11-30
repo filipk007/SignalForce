@@ -379,18 +379,32 @@ from scripts.scanners.base import ScannerConfig, ScanResult, Signal, SignalStren
 
 logger = logging.getLogger(__name__)
 
-_DEFAULT_OUTPUT_PATH = Path(
-    os.environ.get("G2_DREVON_OUTPUT_PATH", "/tmp/g2_reviews.json")
-)
+_DEFAULT_OUTPUT_PATH = Path(os.environ.get("G2_DREVON_OUTPUT_PATH", "/tmp/g2_reviews.json"))
 
 _STRONG_KEYWORDS = {
-    "migration", "replacing", "switching", "evaluating", "replacement",
-    "alternative", "alternatives", "migrating", "moved off", "left marketo",
+    "migration",
+    "replacing",
+    "switching",
+    "evaluating",
+    "replacement",
+    "alternative",
+    "alternatives",
+    "migrating",
+    "moved off",
+    "left marketo",
     "left hubspot",
 }
 _MODERATE_KEYWORDS = {
-    "expensive", "complex", "slow", "frustrating", "difficult",
-    "overhead", "bloated", "ceiling", "too much", "painful",
+    "expensive",
+    "complex",
+    "slow",
+    "frustrating",
+    "difficult",
+    "overhead",
+    "bloated",
+    "ceiling",
+    "too much",
+    "painful",
 }
 
 
@@ -500,9 +514,7 @@ class G2AuthenticatedScanner:
 
 def scan(config: ScannerConfig) -> ScanResult:
     """Module-level entry point called by scanner_runner."""
-    output_path = Path(
-        os.environ.get("G2_DREVON_OUTPUT_PATH", "/tmp/g2_reviews.json")
-    )
+    output_path = Path(os.environ.get("G2_DREVON_OUTPUT_PATH", "/tmp/g2_reviews.json"))
     return G2AuthenticatedScanner(output_path=output_path).scan()
 ```
 

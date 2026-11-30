@@ -347,10 +347,13 @@ class TestDeduplicatesAcrossQueries:
             make_search_response([paper]),
         ]
 
-        with patch.object(monitor, "_is_recent", return_value=True), patch.object(
-            monitor,
-            "RL_SEARCH_QUERIES",
-            ["reinforcement learning", "RLHF"],
+        with (
+            patch.object(monitor, "_is_recent", return_value=True),
+            patch.object(
+                monitor,
+                "RL_SEARCH_QUERIES",
+                ["reinforcement learning", "RLHF"],
+            ),
         ):
             result = monitor.scan(lookback_days=7)
 
@@ -374,10 +377,13 @@ class TestDeduplicatesAcrossQueries:
             make_search_response([paper3, paper4]),
         ]
 
-        with patch.object(monitor, "_is_recent", return_value=True), patch.object(
-            monitor,
-            "RL_SEARCH_QUERIES",
-            ["reinforcement learning", "RLHF"],
+        with (
+            patch.object(monitor, "_is_recent", return_value=True),
+            patch.object(
+                monitor,
+                "RL_SEARCH_QUERIES",
+                ["reinforcement learning", "RLHF"],
+            ),
         ):
             result = monitor.scan(lookback_days=7)
 

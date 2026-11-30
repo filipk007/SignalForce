@@ -135,7 +135,12 @@ _DEFAULT_SKILLS: list[str] = [
 class JobPostingScanner:
     """Scanner that detects companies actively hiring via job boards."""
 
-    JOB_BOARD_DOMAINS: ClassVar[list[str]] = ["linkedin.com", "lever.co", "greenhouse.io", "ashbyhq.com"]
+    JOB_BOARD_DOMAINS: ClassVar[list[str]] = [
+        "linkedin.com",
+        "lever.co",
+        "greenhouse.io",
+        "ashbyhq.com",
+    ]
     JOB_TITLES: ClassVar[list[str]] = []
 
     def __init__(

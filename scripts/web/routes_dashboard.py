@@ -131,7 +131,9 @@ def _load_account_rows(tenant_id: int, session: Session) -> list[dict[str, objec
 
 
 @router.get("/dashboard", response_class=HTMLResponse)
-def dashboard(request: Request, invite: Annotated[InviteIdentity, Depends(require_invite)]) -> HTMLResponse:
+def dashboard(
+    request: Request, invite: Annotated[InviteIdentity, Depends(require_invite)]
+) -> HTMLResponse:
     # Rendered INSIDE the session block, not after: get_session()'s commit
     # expires every loaded ORM attribute by default (expire_on_commit=True),
     # and Jinja2's TemplateResponse renders synchronously in __init__ -- if
@@ -284,7 +286,9 @@ def _load_health_rows(tenant_id: int, session: Session) -> list[dict[str, object
 
 
 @router.get("/dashboard/health", response_class=HTMLResponse)
-def health(request: Request, invite: Annotated[InviteIdentity, Depends(require_invite)]) -> HTMLResponse:
+def health(
+    request: Request, invite: Annotated[InviteIdentity, Depends(require_invite)]
+) -> HTMLResponse:
     with get_session() as session:
         tenant_id = _tenant_id(session, invite)
         if tenant_id is None:
@@ -335,7 +339,9 @@ def _load_runs(tenant_id: int, session: Session) -> list[dict[str, object]]:
 
 
 @router.get("/dashboard/runs", response_class=HTMLResponse)
-def runs(request: Request, invite: Annotated[InviteIdentity, Depends(require_invite)]) -> HTMLResponse:
+def runs(
+    request: Request, invite: Annotated[InviteIdentity, Depends(require_invite)]
+) -> HTMLResponse:
     with get_session() as session:
         tenant_id = _tenant_id(session, invite)
         rows = _load_runs(tenant_id, session) if tenant_id is not None else []
