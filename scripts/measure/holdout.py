@@ -31,6 +31,7 @@ import os
 import sys
 from datetime import UTC, datetime
 
+import httpx as _httpx
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -40,6 +41,9 @@ from scripts.registry.store import ensure_tenant
 from scripts.storage.models import AccountSource, HoldoutScan
 from scripts.storage.session import get_session
 from scripts.watch.fetcher import ProbeResult, SourceRef, fetch_all
+
+# Retain the module attribute used to replace the HTTP client in tests.
+httpx = _httpx
 
 logger = logging.getLogger(__name__)
 
