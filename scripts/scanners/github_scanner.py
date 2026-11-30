@@ -13,9 +13,7 @@ import logging
 from collections import defaultdict
 from datetime import UTC, datetime, timedelta
 
-from requests import RequestException
-
-from scripts.api_client import APIError, BaseAPIClient
+from scripts.api_client import BaseAPIClient
 from scripts.config import get_config
 from scripts.scanners.base import ScannerConfig, ScanResult, Signal, SignalStrength
 
@@ -209,7 +207,7 @@ def scan(config: ScannerConfig) -> ScanResult:
     for query in queries:
         try:
             response = client.search_repos(query)
-        except (APIError, RequestException, RecursionError, ValueError) as exc:
+        except Exception as exc:  # noqa: BLE001 -- isolate each search query
             logger.warning("Search query failed: %s — %s", query, exc)
             continue
 
