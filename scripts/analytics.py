@@ -2,15 +2,15 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
-from typing import Any, Dict, List, Optional, Tuple
+from datetime import UTC, datetime, timedelta
+from typing import Any, Optional
 
 from sqlalchemy import func
 from sqlalchemy.engine import Engine
 
 from scripts.db import OutcomeEvent, OutreachEvent, TrackedSignal, get_session
 
-DateRange = Optional[Tuple[datetime, datetime]]
+DateRange = Optional[tuple[datetime, datetime]]
 
 POSITIVE_OUTCOMES = {
     "positive_reply",
@@ -35,9 +35,9 @@ BREAKDOWN_FIELDS = {
 def get_funnel_metrics(
     engine: Engine,
     *,
-    campaign_id: Optional[int] = None,
+    campaign_id: int | None = None,
     date_range: DateRange = None,
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     """Return funnel totals and rates for the selected campaign/date window."""
     with get_session(engine) as session:
         signals_q = session.query(func.count(TrackedSignal.id))
@@ -98,10 +98,10 @@ def get_breakdown(
     engine: Engine,
     *,
     group_by: str,
-    campaign_id: Optional[int] = None,
+    campaign_id: int | None = None,
     date_range: DateRange = None,
     min_outreach: int = 0,
-) -> List[Dict[str, Any]]:
+) -> list[dict[str, Any]]:
     """Return conversion metrics grouped by a supported signal/outreach field."""
     if group_by not in BREAKDOWN_FIELDS:
         supported = ", ".join(sorted(BREAKDOWN_FIELDS))
@@ -123,7 +123,7 @@ def get_breakdown(
         rows_q = _apply_signal_filters(rows_q, campaign_id, date_range)
         rows = rows_q.all()
 
-        results: List[Dict[str, Any]] = []
+        results: list[dict[str, Any]] = []
         for row in rows:
             value = row.group_value or "(none)"
             outcomes = _count_outcomes(
@@ -169,10 +169,10 @@ def get_stale_signals(
     engine: Engine,
     *,
     older_than_hours: int = 72,
-    campaign_id: Optional[int] = None,
-) -> List[Dict[str, Any]]:
+    campaign_id: int | None = None,
+) -> list[dict[str, Any]]:
     """Return detected signals that have not generated outreach after the age threshold."""
-    cutoff = datetime.now(timezone.utc) - timedelta(hours=older_than_hours)
+    cutoff = datetime.now(UTC) - timedelta(hours=older_than_hours)
     with get_session(engine) as session:
         q = (
             session.query(TrackedSignal)
@@ -203,12 +203,12 @@ def get_stale_signals(
 def get_recommendations(
     engine: Engine,
     *,
-    campaign_id: Optional[int] = None,
+    campaign_id: int | None = None,
     date_range: DateRange = None,
     min_sample_size: int = 5,
-) -> List[Dict[str, Any]]:
+) -> list[dict[str, Any]]:
     """Generate rule-based optimization recommendations from analytics results."""
-    recommendations: List[Dict[str, Any]] = []
+    recommendations: list[dict[str, Any]] = []
 
     signal_breakdown = get_breakdown(
         engine,
@@ -292,11 +292,11 @@ def get_recommendations(
 def _count_outcomes(
     session: Any,
     *,
-    campaign_id: Optional[int],
+    campaign_id: int | None,
     date_range: DateRange,
     group_column: Any = None,
     group_value: Any = None,
-) -> Dict[str, int]:
+) -> dict[str, int]:
     q = (
         session.query(OutcomeEvent.outcome_type, func.count(OutcomeEvent.id))
         .join(OutreachEvent, OutcomeEvent.outreach_event_id == OutreachEvent.id)
@@ -315,10 +315,10 @@ def _count_outcomes(
 def _get_slow_outreach_summary(
     engine: Engine,
     *,
-    campaign_id: Optional[int],
+    campaign_id: int | None,
     date_range: DateRange,
     threshold_hours: int,
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     with get_session(engine) as session:
         q = (
             session.query(func.count(OutreachEvent.id))
@@ -331,7 +331,7 @@ def _get_slow_outreach_summary(
 
 def _apply_signal_filters(
     query: Any,
-    campaign_id: Optional[int],
+    campaign_id: int | None,
     date_range: DateRange,
 ) -> Any:
     if campaign_id is not None:
@@ -347,11 +347,11 @@ def _rate(numerator: int, denominator: int) -> float:
 
 
 def _now_aware() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 def _ensure_aware(value: datetime) -> datetime:
-    return value if value.tzinfo is not None else value.replace(tzinfo=timezone.utc)
+    return value if value.tzinfo is not None else value.replace(tzinfo=UTC)
 
 
 def _to_iso(value: datetime) -> str:

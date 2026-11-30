@@ -102,9 +102,9 @@ def test_an_invite_with_no_tenant_cannot_add_domains(patched_sessions, resolved)
 # Resolution outcome: the page never says "resolving…" forever
 # ---------------------------------------------------------------------------
 
-from datetime import datetime, timedelta, timezone  # noqa: E402
+from datetime import UTC, datetime, timedelta
 
-from scripts.storage.models import AccountSource  # noqa: E402
+from scripts.storage.models import AccountSource
 
 FAILED_TEXT = "resolution failed — add the domain again to retry"
 NO_SOURCES_TEXT = "no public careers page or repo found"
@@ -163,7 +163,7 @@ def _set_metadata(patched_sessions, domain, metadata):
 
 
 def _resolution(outcome, minutes_ago=0):
-    at = datetime.now(timezone.utc) - timedelta(minutes=minutes_ago)
+    at = datetime.now(UTC) - timedelta(minutes=minutes_ago)
     return {"outcome": outcome, "at": at.isoformat()}
 
 

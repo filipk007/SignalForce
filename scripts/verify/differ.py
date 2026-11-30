@@ -48,8 +48,8 @@ whoever adds that caller rather than silently inside a diff.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from enum import Enum
-from typing import Sequence
 
 from pydantic import BaseModel, ConfigDict
 

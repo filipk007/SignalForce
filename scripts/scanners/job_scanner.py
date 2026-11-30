@@ -17,7 +17,7 @@ import json
 import logging
 import re
 from collections import defaultdict
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from scripts.api_client import BaseAPIClient
 from scripts.scanners.base import ScannerConfig, ScanResult, Signal, SignalStrength
@@ -165,7 +165,7 @@ class JobPostingScanner:
         6. Deduplicate: same company across multiple queries → single signal.
         7. Return ScanResult.
         """
-        started_at = datetime.now(timezone.utc)
+        started_at = datetime.now(UTC)
         queries = self._build_search_queries(lookback_days)
 
         company_postings: dict[str, list[dict]] = defaultdict(list)
@@ -197,7 +197,7 @@ class JobPostingScanner:
             signal = self._create_signal(company, postings, score)
             signals.append(signal)
 
-        completed_at = datetime.now(timezone.utc)
+        completed_at = datetime.now(UTC)
 
         return ScanResult(
             scan_type="job_posting",

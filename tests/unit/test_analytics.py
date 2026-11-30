@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import pytest
 
@@ -93,8 +93,8 @@ def test_breakdown_rejects_unsupported_group(engine):
 
 
 def test_stale_signals_only_returns_unworked_old_signals(engine, campaign_id):
-    old = datetime.now(timezone.utc) - timedelta(days=5)
-    new = datetime.now(timezone.utc)
+    old = datetime.now(UTC) - timedelta(days=5)
+    new = datetime.now(UTC)
     stale_id = log_signal(
         engine,
         campaign_id,
@@ -161,7 +161,7 @@ def test_report_payload_and_markdown(engine, campaign_id):
         template="github-signal",
         positive=True,
     )
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     payload = build_report_payload(
         engine,
         campaign_id=campaign_id,

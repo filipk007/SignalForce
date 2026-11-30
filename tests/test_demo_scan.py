@@ -2,10 +2,10 @@ from pathlib import Path
 from unittest.mock import patch
 
 from scripts.config_loader import load_config
-from scripts.models import Signal, SignalStrength, ICPScore
-from scripts.demo_scan import run_demo_scan, format_grade_table
-from scripts.signal_aggregator import ScoredCompany
+from scripts.demo_scan import format_grade_table, run_demo_scan
 from scripts.intent_scorer import ScoringResult
+from scripts.models import ICPScore, Signal, SignalStrength
+from scripts.signal_aggregator import ScoredCompany
 
 _EXAMPLE_CONFIG = load_config(
     Path(__file__).parent.parent / "examples" / "map-migration" / "config.yaml"

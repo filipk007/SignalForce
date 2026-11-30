@@ -8,7 +8,7 @@ end-to-end reply-webhook test surfaced.
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
 from sqlalchemy import create_engine
@@ -18,7 +18,7 @@ from sqlalchemy.orm import sessionmaker
 from scripts.outreach.recorder import record_outreach
 from scripts.storage.models import Account, Base, Contact, Outreach, Tenant
 
-NOW = datetime(2026, 8, 7, tzinfo=timezone.utc)
+NOW = datetime(2026, 8, 7, tzinfo=UTC)
 
 
 @pytest.fixture
@@ -56,7 +56,7 @@ def test_records_a_new_contact_and_outreach(session, tenant_and_account):
     assert outreach.agentmail_thread_id == "th_1"
     # SQLite drops tzinfo on DateTime round-trip (Postgres, the real target,
     # does not) -- compare the naive value re-attached to UTC.
-    assert outreach.sent_at.replace(tzinfo=timezone.utc) == NOW
+    assert outreach.sent_at.replace(tzinfo=UTC) == NOW
     assert outreach.replied_at is None
 
     contact = session.get(Contact, outreach.contact_id)

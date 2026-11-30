@@ -10,7 +10,7 @@ see ADR-0012 Decision 2's genuine-failure-injection retention test).
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import pytest
 from sqlalchemy import create_engine
@@ -28,7 +28,7 @@ from scripts.storage.models import (
     Tenant,
 )
 
-NOW = datetime(2026, 8, 15, tzinfo=timezone.utc)
+NOW = datetime(2026, 8, 15, tzinfo=UTC)
 
 
 @pytest.fixture

@@ -8,12 +8,11 @@ All models are immutable (frozen=True) to prevent hidden side effects.
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from enum import Enum, IntEnum
 from uuid import uuid4
 
-from pydantic import BaseModel, ConfigDict, field_validator, Field
-
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 # ---------------------------------------------------------------------------
 # Enums
@@ -101,7 +100,7 @@ class Signal(BaseModel):
     signal_strength: SignalStrength
     source_url: str
     raw_data: dict
-    detected_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    detected_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
     metadata: dict = Field(default_factory=dict)
 
 
@@ -181,7 +180,7 @@ class GeneratedEmail(BaseModel):
     cta: str
     variant: EmailVariant
     template_name: str
-    generated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    generated_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
 
 # ---------------------------------------------------------------------------
@@ -201,8 +200,8 @@ class Deal(BaseModel):
     stage: DealStage = DealStage.SIGNAL_DETECTED
     hubspot_deal_id: str | None = None
     instantly_campaign_id: str | None = None
-    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
-    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
     notes: str = ""
 
 
@@ -247,7 +246,7 @@ class MeetingOutcome(BaseModel):
     stakeholders_needed: list[str] = Field(default_factory=list)
     follow_up_resources: list[str] = Field(default_factory=list)
     notes: str = ""
-    recorded_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    recorded_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
 
 # ---------------------------------------------------------------------------
@@ -273,7 +272,7 @@ class WebsiteEnrichment(BaseModel):
     hiring_language: list[str] = Field(default_factory=list)
     key_pages_scraped: list[str] = Field(default_factory=list)
     raw_markdown: str = ""
-    scraped_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    scraped_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
 
 # ---------------------------------------------------------------------------
@@ -296,7 +295,7 @@ class G2ReviewExtraction(BaseModel):
     vendor_mentioned: str = ""
     reviewer_title: str = ""
     source_url: str = ""
-    extracted_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    extracted_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
 
 # ---------------------------------------------------------------------------

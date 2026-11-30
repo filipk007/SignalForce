@@ -24,12 +24,12 @@ per-host concurrency caps).
 from __future__ import annotations
 
 import logging
-from datetime import date, datetime, timedelta, timezone
+from datetime import UTC, date, datetime, timedelta
 
+from pydantic import BaseModel, ConfigDict
 from sqlalchemy import delete, func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
-from pydantic import BaseModel, ConfigDict
 
 from scripts.measure.health import ProbeOutcome, compute_health
 from scripts.storage.models import AccountSource, Probe, SourceHealthRecord
@@ -60,7 +60,7 @@ def _as_date(value: date | str) -> date:
 
 
 def _day_bounds(run_date: date) -> tuple[datetime, datetime]:
-    start = datetime(run_date.year, run_date.month, run_date.day, tzinfo=timezone.utc)
+    start = datetime(run_date.year, run_date.month, run_date.day, tzinfo=UTC)
     return start, start + timedelta(days=1)
 
 

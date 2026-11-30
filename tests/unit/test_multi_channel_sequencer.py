@@ -8,7 +8,6 @@ import pytest
 from scripts.models import OutreachChannel
 from scripts.multi_channel_sequencer import build_sequence, select_primary_channel
 
-
 # ---------------------------------------------------------------------------
 # select_primary_channel tests
 # ---------------------------------------------------------------------------

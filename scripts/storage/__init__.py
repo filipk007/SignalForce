@@ -15,13 +15,13 @@ from scripts.storage.models import (
 from scripts.storage.session import get_session
 
 __all__ = [
-    "Base",
-    "get_session",
-    "Tenant",
     "Account",
     "AccountSource",
+    "Base",
     "Probe",
-    "SignalEvent",
-    "Score",
     "ScanRun",
+    "Score",
+    "SignalEvent",
+    "Tenant",
+    "get_session",
 ]

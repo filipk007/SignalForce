@@ -1,6 +1,7 @@
 """Tests for first-run onboarding guard."""
 
 from pathlib import Path
+
 import pytest
 
 from scripts.config_loader import check_config_exists

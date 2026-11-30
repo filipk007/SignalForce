@@ -12,7 +12,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 from sqlalchemy import select
@@ -45,8 +45,8 @@ def _iso(ts: datetime | None) -> str:
     if ts is None:
         return ""
     if ts.tzinfo is None:  # SQLite drops tzinfo; SignalForce stores UTC
-        ts = ts.replace(tzinfo=timezone.utc)
-    return ts.astimezone(timezone.utc).isoformat()
+        ts = ts.replace(tzinfo=UTC)
+    return ts.astimezone(UTC).isoformat()
 
 
 def _verified(event: SignalEvent) -> str:

@@ -20,8 +20,8 @@ import logging
 import os
 import re
 import time
-from datetime import datetime, timezone
-from typing import Iterator
+from collections.abc import Iterator
+from datetime import UTC, datetime
 
 import requests
 
@@ -115,13 +115,13 @@ class G2AuthenticatedScanner:
     # ------------------------------------------------------------------
 
     def scan(self, lookback_days: int = 30) -> ScanResult:
-        started_at = datetime.now(timezone.utc)
+        started_at = datetime.now(UTC)
 
         if not self._session.headers.get("Cookie"):
             return ScanResult(
                 scan_type="g2_review",
                 started_at=started_at,
-                completed_at=datetime.now(timezone.utc),
+                completed_at=datetime.now(UTC),
                 signals_found=[],
                 total_raw_results=0,
                 total_after_dedup=0,
@@ -153,7 +153,7 @@ class G2AuthenticatedScanner:
         return ScanResult(
             scan_type="g2_review",
             started_at=started_at,
-            completed_at=datetime.now(timezone.utc),
+            completed_at=datetime.now(UTC),
             signals_found=signals,
             total_raw_results=total_raw,
             total_after_dedup=len(signals),

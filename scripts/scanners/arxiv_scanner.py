@@ -12,7 +12,7 @@ import json
 import logging
 import re
 from collections import defaultdict
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from scripts.api_client import BaseAPIClient
@@ -118,7 +118,7 @@ class ArxivMonitor:
 
     # Preserve class attribute for test patching compatibility
     @property
-    def RL_SEARCH_QUERIES(self) -> list[str]:  # noqa: N802  (kept for backward compat)
+    def RL_SEARCH_QUERIES(self) -> list[str]:
         return []
 
     # ------------------------------------------------------------------
@@ -135,7 +135,7 @@ class ArxivMonitor:
         Returns:
             ScanResult with Signal objects for each qualifying company.
         """
-        started_at = datetime.now(timezone.utc)
+        started_at = datetime.now(UTC)
 
         # company_name → set of paper dicts (deduped by paperId)
         company_papers: dict[str, dict[str, dict]] = defaultdict(dict)
@@ -170,7 +170,7 @@ class ArxivMonitor:
             signal = self._create_signal(company, papers_list, score)
             signals.append(signal)
 
-        completed_at = datetime.now(timezone.utc)
+        completed_at = datetime.now(UTC)
 
         return ScanResult(
             scan_type="arxiv_paper",
@@ -195,8 +195,8 @@ class ArxivMonitor:
         year = paper.get("year")
         if year is None:
             return False
-        cutoff = datetime.now(timezone.utc) - timedelta(days=lookback_days)
-        paper_date = datetime(year, 1, 1, tzinfo=timezone.utc)
+        cutoff = datetime.now(UTC) - timedelta(days=lookback_days)
+        paper_date = datetime(year, 1, 1, tzinfo=UTC)
         return paper_date >= cutoff
 
     def _extract_companies(self, paper: dict) -> list[str]:
@@ -296,7 +296,7 @@ class ArxivRLMonitor(ArxivMonitor):
 
     RL_SEARCH_QUERIES: list[str] = []
 
-    def __init__(self, config: Any | None = None) -> None:  # noqa: ANN401
+    def __init__(self, config: Any | None = None) -> None:
         app_cfg = config or get_config()
         super().__init__(api_key=getattr(app_cfg, "semantic_scholar_key", None))
 

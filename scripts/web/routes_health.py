@@ -52,7 +52,7 @@ def readyz(response: Response) -> dict[str, object]:
             )
             session.execute(text("SELECT 1"))
         db_ok = True
-    except Exception:  # noqa: BLE001
+    except Exception:
         # Deliberate broad catch. A health endpoint that raises is
         # indistinguishable from a dead process and triggers the same bad
         # restart. This is the one place in the codebase where swallowing is

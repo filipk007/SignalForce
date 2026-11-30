@@ -24,7 +24,6 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from scripts.web.auth import SESSION_KEY
 
-
 DEFAULT_POST_CAP = 64 * 1024
 POST_CAPS: Mapping[str, int] = {
     "/webhooks/agentmail": 1024 * 1024,  # a Svix-signed JSON event

@@ -7,12 +7,11 @@ No real API calls are made.
 from __future__ import annotations
 
 import json
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
-
-from scripts.models import SignalStrength, ScanResult, Signal
+from scripts.models import ScanResult, Signal, SignalStrength
 from scripts.scanners.hf_scanner import HuggingFaceClient, HuggingFaceRLMonitor
 
 # ---------------------------------------------------------------------------
@@ -34,7 +33,7 @@ def make_model(
     days_ago: int = 2,
 ) -> dict:
     """Build a minimal HF model dict matching the API shape."""
-    last_modified = (datetime.now(timezone.utc) - timedelta(days=days_ago)).strftime(
+    last_modified = (datetime.now(UTC) - timedelta(days=days_ago)).strftime(
         "%Y-%m-%dT%H:%M:%S.%fZ"
     )
     return {
@@ -509,8 +508,8 @@ class TestCLIOutput:
 
         mock_result = ScanResult(
             scan_type="huggingface_model",
-            started_at=datetime.now(timezone.utc),
-            completed_at=datetime.now(timezone.utc),
+            started_at=datetime.now(UTC),
+            completed_at=datetime.now(UTC),
             signals_found=[],
             total_raw_results=0,
             total_after_dedup=0,
@@ -547,8 +546,8 @@ class TestCLIOutput:
 
         mock_result = ScanResult(
             scan_type="huggingface_model",
-            started_at=datetime.now(timezone.utc),
-            completed_at=datetime.now(timezone.utc),
+            started_at=datetime.now(UTC),
+            completed_at=datetime.now(UTC),
             signals_found=[weak_signal],
             total_raw_results=1,
             total_after_dedup=1,
@@ -572,8 +571,8 @@ class TestCLIOutput:
 
         mock_result = ScanResult(
             scan_type="huggingface_model",
-            started_at=datetime.now(timezone.utc),
-            completed_at=datetime.now(timezone.utc),
+            started_at=datetime.now(UTC),
+            completed_at=datetime.now(UTC),
             signals_found=[],
             total_raw_results=0,
             total_after_dedup=0,

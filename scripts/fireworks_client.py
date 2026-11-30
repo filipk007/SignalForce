@@ -37,8 +37,6 @@ import logging
 import os
 from typing import Any
 
-from openai import AsyncOpenAI
-
 from agents import (
     Agent,
     OpenAIChatCompletionsModel,
@@ -46,6 +44,7 @@ from agents import (
     function_tool,
     set_tracing_disabled,
 )
+from openai import AsyncOpenAI
 
 from scripts.config import get_config
 

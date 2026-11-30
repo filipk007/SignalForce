@@ -6,12 +6,12 @@ All HTTP calls are mocked — no real network requests.
 
 from __future__ import annotations
 
+from unittest.mock import MagicMock, call, patch
+
 import pytest
 import requests
-from unittest.mock import patch, MagicMock, call
 
-from scripts.api_client import APIError, RateLimitError, BaseAPIClient
-
+from scripts.api_client import APIError, BaseAPIClient, RateLimitError
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -206,10 +206,9 @@ def test_max_retries_exceeded_raises():
     client = BaseAPIClient(base_url="https://api.example.com")
     resp_500 = make_response(500)
 
-    with patch("requests.Session.request", side_effect=[resp_500] * 4):
-        with patch("time.sleep"):
-            with pytest.raises(APIError) as exc_info:
-                client.get("/v1/resource")
+    with patch("requests.Session.request", side_effect=[resp_500] * 4), patch("time.sleep"):
+        with pytest.raises(APIError) as exc_info:
+            client.get("/v1/resource")
 
     assert exc_info.value.status_code == 500
 

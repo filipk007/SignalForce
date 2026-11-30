@@ -19,7 +19,7 @@ from __future__ import annotations
 
 import logging
 import re
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from scripts.scanners.base import ScannerConfig, ScanResult, Signal, SignalStrength
 
@@ -113,7 +113,7 @@ class MAPFrustrationScanner:
         self._client = JobPostingClient(api_key=resolved_key)
 
     def scan(self, lookback_days: int = 30) -> ScanResult:
-        started_at = datetime.now(timezone.utc)
+        started_at = datetime.now(UTC)
         signals: list[Signal] = []
         total_raw = 0
         errors: list[str] = []
@@ -141,7 +141,7 @@ class MAPFrustrationScanner:
         return ScanResult(
             scan_type="map_frustration",
             started_at=started_at,
-            completed_at=datetime.now(timezone.utc),
+            completed_at=datetime.now(UTC),
             signals_found=signals,
             total_raw_results=total_raw,
             total_after_dedup=len(signals),

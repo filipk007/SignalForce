@@ -4,7 +4,6 @@ import os
 
 from openai import OpenAI
 
-
 FIREWORKS_BASE_URL = os.getenv("FIREWORKS_BASE_URL", "https://api.fireworks.ai/inference/v1")
 FIREWORKS_MODEL = os.getenv("FIREWORKS_MODEL", "accounts/fireworks/models/glm-5p2")
 FIREWORKS_API_KEY = "ADD YOUR API KEY HERE!"

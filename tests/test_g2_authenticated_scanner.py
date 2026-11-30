@@ -6,9 +6,9 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from scripts.scanners.g2_authenticated_scanner import G2AuthenticatedScanner, scan
 from scripts.config_loader import ScannerConfig
 from scripts.models import SignalStrength
+from scripts.scanners.g2_authenticated_scanner import G2AuthenticatedScanner, scan
 
 _REVIEW_PAGE_1 = {
     "reviews": [

@@ -7,12 +7,12 @@ import pytest
 
 def _make_brief_mock() -> MagicMock:
     from scripts.marops.models import (
+        AgentRole,
         LifecycleBrief,
         OptimizationTrigger,
         PipelineProjection,
         SegmentDefinition,
         Touch,
-        AgentRole,
         TouchChannel,
     )
 
@@ -66,14 +66,14 @@ def _make_brief_mock() -> MagicMock:
 def test_run_config_not_found(tmp_path):
     from scripts.marops import cli
 
-    with patch.object(cli, "EXAMPLES", tmp_path):
-        with pytest.raises(SystemExit) as exc_info:
-            cli.run("nonexistent")
+    with patch.object(cli, "EXAMPLES", tmp_path), pytest.raises(SystemExit) as exc_info:
+        cli.run("nonexistent")
     assert exc_info.value.code == 1
 
 
 def test_run_api_key_not_set(tmp_path):
     import yaml
+
     from scripts.marops import cli
 
     config_path = tmp_path / "veriforce.yaml"
@@ -104,6 +104,7 @@ def test_run_api_key_not_set(tmp_path):
 def test_run_api_timeout(tmp_path):
     import anthropic
     import yaml
+
     from scripts.marops import cli
 
     config_path = tmp_path / "veriforce.yaml"
@@ -126,15 +127,15 @@ def test_run_api_timeout(tmp_path):
         patch(
             "scripts.marops.briefer.generate_brief",
             side_effect=anthropic.APITimeoutError(request=MagicMock()),
-        ),
+        ),pytest.raises(SystemExit) as exc_info
     ):
-        with pytest.raises(SystemExit) as exc_info:
-            cli.run("meridian")
+        cli.run("meridian")
     assert exc_info.value.code == 1
 
 
 def test_run_happy_path(tmp_path):
     import yaml
+
     from scripts.marops import cli
 
     config_path = tmp_path / "veriforce.yaml"

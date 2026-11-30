@@ -5,8 +5,6 @@ Lists files in the repository directory by giving the agent a function tool.
 
 import os
 
-from openai import AsyncOpenAI
-
 from agents import (
     Agent,
     OpenAIChatCompletionsModel,
@@ -14,7 +12,7 @@ from agents import (
     function_tool,
     set_tracing_disabled,
 )
-
+from openai import AsyncOpenAI
 
 FIREWORKS_BASE_URL = os.getenv("FIREWORKS_BASE_URL", "https://api.fireworks.ai/inference/v1")
 FIREWORKS_MODEL = os.getenv("FIREWORKS_MODEL", "accounts/fireworks/models/glm-5p2")

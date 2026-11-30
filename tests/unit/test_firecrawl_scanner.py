@@ -4,20 +4,18 @@ from __future__ import annotations
 
 from unittest.mock import MagicMock, patch
 
-
 from scripts.config_loader import ScannerConfig
 from scripts.models import SignalStrength
 from scripts.scanners.firecrawl_scanner import (
-    _normalize_domain,
     _extract_domain,
-    _score_content,
-    _extract_tech_stack,
     _extract_hiring_language,
     _extract_product_description,
+    _extract_tech_stack,
+    _normalize_domain,
+    _score_content,
     _scrape_company,
     scan,
 )
-
 
 # ---------------------------------------------------------------------------
 # Helper fixtures

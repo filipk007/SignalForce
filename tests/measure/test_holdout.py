@@ -19,8 +19,8 @@ from sqlalchemy.orm import sessionmaker
 from scripts.measure import holdout as holdout_module
 from scripts.measure.holdout import run_deep_scan, select_holdout
 from scripts.storage.models import Account, AccountSource, Base, HoldoutScan, Tenant
-from scripts.watch.runner import run_watch_pass
 from scripts.watch import runner as runner_module
+from scripts.watch.runner import run_watch_pass
 
 PAGE_A = "<html><body><h1>Open roles</h1><p>Engineer A</p></body></html>"
 PAGE_B = "<html><body><h1>Open roles</h1><p>Engineer B</p></body></html>"

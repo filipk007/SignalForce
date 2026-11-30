@@ -6,7 +6,7 @@ mocked unit tests per the Task 2.2 brief ("tested separately").
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
 from sqlalchemy import create_engine
@@ -37,7 +37,7 @@ def _record(full_name: str, archived: bool = False) -> RepoObservationRecord:
         full_name=full_name,
         owner_login=full_name.split("/")[0],
         html_url=f"https://github.com/{full_name}",
-        created_at_gh=datetime(2026, 1, 1, tzinfo=timezone.utc),
+        created_at_gh=datetime(2026, 1, 1, tzinfo=UTC),
         stars_at_first_seen=3,
         archived=archived,
     )

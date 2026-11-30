@@ -7,12 +7,11 @@ No real API calls are made.
 from __future__ import annotations
 
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
-
-from scripts.models import SignalStrength, ScanResult, Signal
+from scripts.models import ScanResult, Signal, SignalStrength
 
 FIXTURES_PATH = Path(__file__).parent.parent / "fixtures" / "semantic_scholar_responses.json"
 
@@ -348,13 +347,12 @@ class TestDeduplicatesAcrossQueries:
             make_search_response([paper]),
         ]
 
-        with patch.object(monitor, "_is_recent", return_value=True):
-            with patch.object(
-                monitor,
-                "RL_SEARCH_QUERIES",
-                ["reinforcement learning", "RLHF"],
-            ):
-                result = monitor.scan(lookback_days=7)
+        with patch.object(monitor, "_is_recent", return_value=True), patch.object(
+            monitor,
+            "RL_SEARCH_QUERIES",
+            ["reinforcement learning", "RLHF"],
+        ):
+            result = monitor.scan(lookback_days=7)
 
         assert result.total_after_dedup == 1
         assert result.signals_found[0].company_name == "Google"
@@ -376,13 +374,12 @@ class TestDeduplicatesAcrossQueries:
             make_search_response([paper3, paper4]),
         ]
 
-        with patch.object(monitor, "_is_recent", return_value=True):
-            with patch.object(
-                monitor,
-                "RL_SEARCH_QUERIES",
-                ["reinforcement learning", "RLHF"],
-            ):
-                result = monitor.scan(lookback_days=7)
+        with patch.object(monitor, "_is_recent", return_value=True), patch.object(
+            monitor,
+            "RL_SEARCH_QUERIES",
+            ["reinforcement learning", "RLHF"],
+        ):
+            result = monitor.scan(lookback_days=7)
 
         assert result.total_after_dedup == 1
         assert result.signals_found[0].signal_strength == SignalStrength.STRONG
@@ -504,8 +501,8 @@ class TestMetadataContainsPaperTitles:
 
 class TestWorksWithoutApiKey:
     def test_scan_works_without_api_key(self):
-        from scripts.scanners.arxiv_scanner import ArxivRLMonitor
         from scripts.config import AppConfig
+        from scripts.scanners.arxiv_scanner import ArxivRLMonitor
 
         config = AppConfig(semantic_scholar_key=None)
         monitor = ArxivRLMonitor(config=config)
@@ -547,8 +544,8 @@ class TestHandlesEmptyResults:
 
     def test_handles_api_error_gracefully(self):
         """If search_papers raises, the query is skipped, scan continues."""
-        from scripts.scanners.arxiv_scanner import ArxivRLMonitor
         from scripts.api_client import APIError
+        from scripts.scanners.arxiv_scanner import ArxivRLMonitor
 
         monitor = ArxivRLMonitor.__new__(ArxivRLMonitor)
         monitor._client = MagicMock()
@@ -572,7 +569,7 @@ class TestIsRecent:
         from scripts.scanners.arxiv_scanner import ArxivRLMonitor
 
         monitor = ArxivRLMonitor.__new__(ArxivRLMonitor)
-        current_year = datetime.now(timezone.utc).year
+        current_year = datetime.now(UTC).year
         paper = {"year": current_year, "title": "Test"}
         assert monitor._is_recent(paper, lookback_days=365) is True
 
@@ -597,8 +594,8 @@ class TestCLIOutput:
 
         mock_result = ScanResult(
             scan_type="arxiv_paper",
-            started_at=datetime.now(timezone.utc),
-            completed_at=datetime.now(timezone.utc),
+            started_at=datetime.now(UTC),
+            completed_at=datetime.now(UTC),
             signals_found=[],
             total_raw_results=0,
             total_after_dedup=0,
@@ -634,8 +631,8 @@ class TestCLIOutput:
 
         mock_result = ScanResult(
             scan_type="arxiv_paper",
-            started_at=datetime.now(timezone.utc),
-            completed_at=datetime.now(timezone.utc),
+            started_at=datetime.now(UTC),
+            completed_at=datetime.now(UTC),
             signals_found=[weak_signal],
             total_raw_results=1,
             total_after_dedup=1,
@@ -671,8 +668,8 @@ class TestCLIOutput:
 
         mock_result = ScanResult(
             scan_type="arxiv_paper",
-            started_at=datetime.now(timezone.utc),
-            completed_at=datetime.now(timezone.utc),
+            started_at=datetime.now(UTC),
+            completed_at=datetime.now(UTC),
             signals_found=[strong_signal],
             total_raw_results=4,
             total_after_dedup=1,
@@ -715,8 +712,8 @@ class TestCLIOutput:
 
         mock_result = ScanResult(
             scan_type="arxiv_paper",
-            started_at=datetime.now(timezone.utc),
-            completed_at=datetime.now(timezone.utc),
+            started_at=datetime.now(UTC),
+            completed_at=datetime.now(UTC),
             signals_found=[strong_signal],
             total_raw_results=4,
             total_after_dedup=1,

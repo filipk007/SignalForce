@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 from fastapi import APIRouter, BackgroundTasks, Depends, Form, Request
@@ -38,7 +38,7 @@ STALE_PENDING_AFTER = timedelta(minutes=15)
 
 
 def _utcnow() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 def _state(sources: int, metadata: dict | None, now: datetime) -> str:
@@ -64,7 +64,7 @@ def _state(sources: int, metadata: dict | None, now: datetime) -> str:
     except (KeyError, TypeError, ValueError):
         return "stale"
     if at.tzinfo is None:
-        at = at.replace(tzinfo=timezone.utc)
+        at = at.replace(tzinfo=UTC)
     return "stale" if now - at > STALE_PENDING_AFTER else "pending"
 
 

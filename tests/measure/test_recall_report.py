@@ -9,7 +9,7 @@ and produce a meaningless recall number.
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import pytest
 from sqlalchemy import create_engine, select
@@ -19,7 +19,7 @@ from scripts.measure.holdout import load_active_account_ids, select_holdout
 from scripts.measure.recall_report import compute_recall_for_tenant
 from scripts.storage.models import Account, AccountSource, Base, HoldoutScan, Probe, ScanRun, Tenant
 
-NOW = datetime(2026, 8, 15, tzinfo=timezone.utc)
+NOW = datetime(2026, 8, 15, tzinfo=UTC)
 
 
 @pytest.fixture

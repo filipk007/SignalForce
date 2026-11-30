@@ -10,7 +10,6 @@ from __future__ import annotations
 
 from scripts.scoring.personas import PersonaDefinition, classify_persona, seniority_level
 
-
 # ---------------------------------------------------------------------------
 # seniority_level
 # ---------------------------------------------------------------------------

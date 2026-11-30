@@ -29,9 +29,8 @@ import json
 import logging
 import os
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
-import httpx
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -48,7 +47,7 @@ _ROBOTS_BLOCKED_ERROR = "blocked_by_robots"
 
 
 def _utcnow() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 def select_holdout(account_ids: list[int], size: int, seed: int) -> list[int]:

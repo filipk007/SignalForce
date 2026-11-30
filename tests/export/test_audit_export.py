@@ -1,6 +1,6 @@
 import csv
 import json
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import pytest
 from sqlalchemy import create_engine
@@ -17,7 +17,7 @@ from scripts.storage.models import (
     Tenant,
 )
 
-T0 = datetime(2026, 8, 1, 12, 0, tzinfo=timezone.utc)
+T0 = datetime(2026, 8, 1, 12, 0, tzinfo=UTC)
 
 
 @pytest.fixture

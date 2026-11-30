@@ -7,6 +7,7 @@ All HTTP calls are mocked — no real network requests.
 """
 
 from unittest.mock import patch
+
 from scripts.config import AppConfig
 from scripts.scanners.job_scanner import JobPostingScanner
 

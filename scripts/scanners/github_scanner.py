@@ -11,7 +11,7 @@ import argparse
 import json
 import logging
 from collections import defaultdict
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from scripts.api_client import BaseAPIClient
 from scripts.config import get_config
@@ -92,7 +92,7 @@ def _build_search_queries(config: ScannerConfig, lookback_days: int) -> list[str
     Returns:
         List of search query strings.
     """
-    since_date = (datetime.now(timezone.utc) - timedelta(days=lookback_days)).strftime("%Y-%m-%d")
+    since_date = (datetime.now(UTC) - timedelta(days=lookback_days)).strftime("%Y-%m-%d")
     queries: list[str] = []
 
     for topic in config.topics:
@@ -196,7 +196,7 @@ def scan(config: ScannerConfig) -> ScanResult:
     app_config = get_config()
     client = GitHubClient(token=app_config.github_token)
 
-    started_at = datetime.now(timezone.utc)
+    started_at = datetime.now(UTC)
     lookback_days = config.lookback_days
     queries = _build_search_queries(config, lookback_days)
 
@@ -230,7 +230,7 @@ def scan(config: ScannerConfig) -> ScanResult:
         signal = _create_signal(org_name, repos, score)
         signals.append(signal)
 
-    completed_at = datetime.now(timezone.utc)
+    completed_at = datetime.now(UTC)
 
     return ScanResult(
         scan_type="github_repo",

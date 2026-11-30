@@ -5,10 +5,10 @@ All HTTP calls are mocked — no real network requests.
 """
 
 from unittest.mock import MagicMock, patch
-from scripts.scanners.g2_scanner import MAPFrustrationScanner, G2ReviewScanner, scan
+
 from scripts.config_loader import ScannerConfig
 from scripts.models import SignalStrength
-
+from scripts.scanners.g2_scanner import G2ReviewScanner, MAPFrustrationScanner, scan
 
 SAMPLE_LINKEDIN_RESULT = {
     "title": "PDL Replaces Marketo with Conversion",

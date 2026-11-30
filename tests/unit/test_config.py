@@ -3,12 +3,12 @@
 Tests are written first (TDD RED phase) before implementation.
 """
 
-import pytest
 from unittest.mock import patch
+
+import pytest
 from pydantic import ValidationError
 
 from scripts.config import AppConfig, get_config, validate_keys_for_scanner
-
 
 # ---------------------------------------------------------------------------
 # AppConfig tests

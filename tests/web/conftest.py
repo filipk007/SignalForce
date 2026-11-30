@@ -5,16 +5,15 @@ from __future__ import annotations
 import contextlib
 
 import pytest
+from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
-from fastapi.testclient import TestClient
-
 from scripts.storage.models import Base
 from scripts.web import auth as auth_module
-from scripts.web import routes_audit as audit_module
 from scripts.web import invites as invites_module
+from scripts.web import routes_audit as audit_module
 from scripts.web import routes_dashboard as dashboard_module
 from scripts.web import routes_watchlist as watchlist_module
 from scripts.web.app import create_app

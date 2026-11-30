@@ -17,7 +17,7 @@ from __future__ import annotations
 import argparse
 import json
 import logging
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from scripts.config import get_config
 from scripts.firecrawl_client import FirecrawlClient
@@ -273,14 +273,14 @@ def scan(config: ScannerConfig) -> ScanResult:
     Returns:
         ScanResult with Signal objects for each successfully scraped company.
     """
-    started_at = datetime.now(timezone.utc)
+    started_at = datetime.now(UTC)
 
     app_config = get_config()
     if not app_config.firecrawl_api_key:
         return ScanResult(
             scan_type="website_enrichment",
             started_at=started_at,
-            completed_at=datetime.now(timezone.utc),
+            completed_at=datetime.now(UTC),
             signals_found=[],
             total_raw_results=0,
             total_after_dedup=0,
@@ -300,7 +300,7 @@ def scan(config: ScannerConfig) -> ScanResult:
         return ScanResult(
             scan_type="website_enrichment",
             started_at=started_at,
-            completed_at=datetime.now(timezone.utc),
+            completed_at=datetime.now(UTC),
             signals_found=[],
             total_raw_results=0,
             total_after_dedup=0,
@@ -333,7 +333,7 @@ def scan(config: ScannerConfig) -> ScanResult:
     return ScanResult(
         scan_type="website_enrichment",
         started_at=started_at,
-        completed_at=datetime.now(timezone.utc),
+        completed_at=datetime.now(UTC),
         signals_found=signals,
         total_raw_results=total_raw,
         total_after_dedup=len(signals),

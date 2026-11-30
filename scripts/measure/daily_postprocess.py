@@ -21,9 +21,9 @@ from __future__ import annotations
 import logging
 from datetime import date, datetime
 
+from pydantic import BaseModel, ConfigDict
 from sqlalchemy import select
 from sqlalchemy.orm import Session
-from pydantic import BaseModel, ConfigDict
 
 from scripts.measure import retention as retention_module
 from scripts.measure.health import detect_anomaly

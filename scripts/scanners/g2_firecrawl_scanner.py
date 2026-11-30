@@ -22,7 +22,7 @@ import argparse
 import json
 import logging
 import re
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from scripts.config import get_config
 from scripts.firecrawl_client import FirecrawlClient
@@ -167,13 +167,13 @@ class G2FirecrawlScanner:
         Returns:
             ScanResult with g2_review signals.
         """
-        started_at = datetime.now(timezone.utc)
+        started_at = datetime.now(UTC)
 
         if not self._api_key:
             return ScanResult(
                 scan_type="g2_review",
                 started_at=started_at,
-                completed_at=datetime.now(timezone.utc),
+                completed_at=datetime.now(UTC),
                 signals_found=[],
                 total_raw_results=0,
                 total_after_dedup=0,
@@ -223,7 +223,7 @@ class G2FirecrawlScanner:
         return ScanResult(
             scan_type="g2_review",
             started_at=started_at,
-            completed_at=datetime.now(timezone.utc),
+            completed_at=datetime.now(UTC),
             signals_found=signals,
             total_raw_results=total_raw,
             total_after_dedup=len(signals),

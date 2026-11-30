@@ -3,25 +3,25 @@
 Tests are written first (TDD RED phase) before implementation.
 """
 
+from datetime import UTC, datetime
+
 import pytest
-from datetime import datetime, timezone
 from pydantic import ValidationError
 
 from scripts.models import (
-    SignalStrength,
-    Signal,
-    ICPScore,
     CompanyProfile,
-    EnrichmentSource,
     Contact,
-    EmailVariant,
-    DealStage,
     Deal,
-    ScanResult,
+    DealStage,
+    EmailVariant,
+    EnrichmentSource,
+    ICPScore,
     OutreachChannel,
+    ScanResult,
     SequenceStep,
+    Signal,
+    SignalStrength,
 )
-
 
 # ---------------------------------------------------------------------------
 # Signal tests
@@ -85,7 +85,7 @@ def test_signal_auto_generates_uuid():
 
 
 def test_signal_default_detected_at():
-    before = datetime.now(timezone.utc)
+    before = datetime.now(UTC)
     signal = Signal(
         signal_type="arxiv_paper",
         company_name="MIT",
@@ -93,7 +93,7 @@ def test_signal_default_detected_at():
         source_url="https://arxiv.org/abs/9999.0000",
         raw_data={},
     )
-    after = datetime.now(timezone.utc)
+    after = datetime.now(UTC)
     assert before <= signal.detected_at <= after
 
 
@@ -244,7 +244,7 @@ def test_deal_default_stage_is_signal_detected():
 
 
 def test_scan_result_creation():
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     signal = Signal(
         signal_type="arxiv_paper",
         company_name="Stanford",

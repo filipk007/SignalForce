@@ -8,7 +8,7 @@ emission, cost accumulation, per-source failure isolation), not extraction itsel
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from unittest.mock import MagicMock
 
 import pytest
@@ -21,7 +21,7 @@ from scripts.verify.extractor import CareersFacts, ExtractorError, JobFact
 from scripts.verify.gate import VerifyBudget, select_for_verification
 from scripts.verify.wiring import run_verify_stage
 
-NOW = datetime(2026, 8, 7, tzinfo=timezone.utc)
+NOW = datetime(2026, 8, 7, tzinfo=UTC)
 
 
 @pytest.fixture

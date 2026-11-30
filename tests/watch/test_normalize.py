@@ -9,7 +9,6 @@ from __future__ import annotations
 
 from scripts.watch.normalize import content_hash, normalize_html
 
-
 # --- STABILITY: cosmetic differences must NOT change the hash ---
 
 

@@ -28,7 +28,6 @@ import pytest
 
 from scripts.verify.gate import ChangeRef, VerifyBudget, select_for_verification
 
-
 # ---------------------------------------------------------------------------
 # From the plan (Task 2.1, Step 1) — kept as regression tests for the parts
 # of the spec that did not change.

@@ -1,12 +1,13 @@
 """Tests for config loading and validation."""
 
 from pathlib import Path
+
 import pytest
 import yaml
 
 from scripts.config_loader import (
-    load_config,
     SignalForceConfig,
+    load_config,
 )
 
 _FIXTURES = Path(__file__).parent.parent / "fixtures"

@@ -11,7 +11,6 @@ Decision 2.
 
 from __future__ import annotations
 
-
 import httpx
 import pytest
 from sqlalchemy import create_engine

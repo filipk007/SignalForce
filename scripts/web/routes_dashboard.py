@@ -18,7 +18,7 @@ endpoints must never raise" posture extended to a human-facing page.
 from __future__ import annotations
 
 import os
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, HTTPException, Request
@@ -52,7 +52,7 @@ _HEALTH_TRAILING_DAYS = 14
 
 
 def _utcnow() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 def _tenant_id(session: Session, invite: InviteIdentity) -> int | None:

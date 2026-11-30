@@ -11,7 +11,7 @@ NotImplementedError until `_combine` is filled in.
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import pytest
 
@@ -24,7 +24,7 @@ from scripts.scoring.engine import (
     zero_out,
 )
 
-NOW = datetime(2026, 8, 1, tzinfo=timezone.utc)
+NOW = datetime(2026, 8, 1, tzinfo=UTC)
 
 
 def _sig(kind, days_ago, weight=1.0, is_icp=False) -> SignalInput:

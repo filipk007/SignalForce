@@ -20,10 +20,9 @@ import pytest
 import requests
 
 from scripts.api_client import APIError, BaseAPIClient
-from scripts.scanners.job_scanner import JobPostingClient
 from scripts.scanners.funding_scanner import FundingClient
 from scripts.scanners.g2_authenticated_scanner import G2AuthenticatedScanner
-
+from scripts.scanners.job_scanner import JobPostingClient
 
 # ---------------------------------------------------------------------------
 # Helpers
